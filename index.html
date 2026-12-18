@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAP Polling — Mindset Assessment Profile Interaktif</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- jsPDF CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- SheetJS (xlsx) CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        sapphire: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#1d63d0',
+                            600: '#0f52ba',
+                            700: '#0b3d91',
+                            800: '#092f72',
+                            900: '#072254',
+                            950: '#041433'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.35s ease-out forwards',
+                        'slide-up': 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'pop': 'pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
+                    },
+                    keyframes: {
+                        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+                        slideUp: { '0%': { opacity: '0', transform: 'translateY(14px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+                        pop: { '0%': { opacity: '0', transform: 'scale(0.95)' }, '100%': { opacity: '1', transform: 'scale(1)' } }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        html { font-size: 16px; transition: font-size 0.2s ease; }
+        html, body { overflow-x: hidden; max-width: 100%; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        *:focus-visible { outline: 3px solid #0f52ba; outline-offset: 2px; }
+        .glass { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.6); }
+        @media print {
+            header, footer, #mobile-bottom-nav, #mobile-settings-sheet, #toast-container, #confetti-canvas, #csv-preview-modal, .no-print { display: none !important; }
+            body { background: #ffffff !important; color: #0f172a !important; }
+            .print-break-avoid { break-inside: avoid; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300 selection:bg-sapphire-600 selection:text-white">
+
+    <!-- Ambient Background Gradients -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none no-print" aria-hidden="true">
+        <div class="absolute -top-40 -right-32 w-[28rem] h-[28rem] rounded-full bg-sapphire-500/20 dark:bg-sapphire-600/20 blur-3xl"></div>
+        <div class="absolute top-1/3 -left-32 w-[26rem] h-[26rem] rounded-full bg-sky-400/20 dark:bg-sapphire-700/20 blur-3xl"></div>
+        <div class="absolute bottom-0 right-1/4 w-[24rem] h-[24rem] rounded-full bg-blue-500/15 dark:bg-blue-800/15 blur-3xl"></div>
+    </div>
+
+    <!-- Celebration Confetti Canvas -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 hidden" aria-hidden="true"></canvas>
+
+    <!-- Accessible Toast Notification Container -->
+    <div id="toast-container" role="status" aria-live="polite" class="fixed bottom-20 sm:bottom-5 right-4 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"></div>
+
+    <!-- Off-screen High-Res Canvas for White-BG PDF Radar Chart -->
+    <div class="fixed -left-[9999px] top-0 pointer-events-none" aria-hidden="true">
+        <canvas id="pdf-radar-canvas" width="720" height="520"></canvas>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- HEADER / RESPONSIVE NAVBAR (HP, TABLET, DESKTOP) -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 glass transition-colors duration-300">
+        <!-- Main Top Row: h-14 on Mobile, h-15 on Tablet, h-16 on Desktop -->
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-[60px] lg:h-16 flex items-center justify-between gap-2 sm:gap-4">
+            <!-- Brand (Left) -->
+            <button type="button" onclick="switchTab('asesmen')" class="flex items-center gap-2.5 text-left group rounded-xl p-1 shrink-0 min-h-[44px]">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-sapphire-700 via-sapphire-600 to-sky-500 flex items-center justify-center text-white shadow-md shadow-sapphire-600/30 group-hover:scale-105 transition-transform shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <span class="block text-base sm:text-lg font-extrabold tracking-tight leading-none bg-gradient-to-r from-sapphire-800 via-sapphire-600 to-sky-500 dark:from-sapphire-300 dark:via-sky-300 dark:to-blue-200 bg-clip-text text-transparent whitespace-nowrap">
+                        MAP Polling
+                    </span>
+                    <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 hidden lg:block whitespace-nowrap">Mindset Assessment Profile</span>
+                </div>
+            </button>
+
+            <!-- Desktop Center Pill Navigation (>= 1024px) -->
+            <nav aria-label="Navigasi Desktop" class="hidden lg:flex items-center bg-slate-100 dark:bg-slate-800/90 p-1 rounded-2xl border border-slate-200/70 dark:border-slate-700/70 gap-1">
+                <button type="button" id="nav-desktop-asesmen" onclick="switchTab('asesmen')" aria-current="page"
+                    class="px-4 py-2 rounded-xl text-sm font-bold transition-all whitespace-nowrap flex items-center gap-1.5 bg-white dark:bg-slate-700 text-sapphire-600 dark:text-sapphire-300 shadow-sm">
+                    <span>📝</span><span>Isi Kuesioner</span>
+                </button>
+                <button type="button" id="nav-desktop-hasil" onclick="switchTab('hasil')"
+                    class="px-4 py-2 rounded-xl text-sm font-bold transition-all whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5">
+                    <span>🕸️</span><span>Hasil Saya</span>
+                    <span class="nav-hasil-dot hidden w-2 h-2 rounded-full bg-sky-500"></span>
+                </button>
+                <button type="button" id="nav-desktop-live" onclick="switchTab('live')"
+                    class="px-4 py-2 rounded-xl text-sm font-bold transition-all whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5">
+                    <span class="relative flex h-2 w-2" aria-hidden="true">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-sapphire-500"></span>
+                    </span>
+                    <span>Live Polling</span>
+                    <span class="nav-live-badge px-1.5 py-0.5 text-[10px] rounded-full bg-sapphire-100 dark:bg-sapphire-900/70 text-sapphire-700 dark:text-sapphire-300 font-extrabold">0</span>
+                </button>
+            </nav>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <!-- Font Size Controls (Tablet & Desktop only) -->
+                <div class="hidden sm:flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-0.5 border border-slate-200/70 dark:border-slate-700/70" role="group" aria-label="Pengatur ukuran teks">
+                    <button type="button" onclick="changeFontSize(-1)" aria-label="Perkecil ukuran teks" title="Perkecil Teks (A-)"
+                        class="px-2.5 py-1.5 min-h-[36px] rounded-lg text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 transition-colors">
+                        A-
+                    </button>
+                    <button type="button" onclick="changeFontSize(1)" aria-label="Perbesar ukuran teks" title="Perbesar Teks (A+)"
+                        class="px-2.5 py-1.5 min-h-[36px] rounded-lg text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 transition-colors">
+                        A+
+                    </button>
+                </div>
+
+                <!-- Light/Dark Mode Toggle (All devices) -->
+                <button type="button" id="theme-toggle" onclick="toggleTheme()" aria-label="Ganti Mode Terang atau Gelap" title="Ganti Tema"
+                    class="w-10 h-10 sm:w-auto sm:h-auto sm:p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-center">
+                    <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    </svg>
+                </button>
+
+                <!-- Mobile Display Settings / Menu Button (< 640px) -->
+                <button type="button" id="mobile-settings-btn" onclick="toggleMobileSettings()" aria-label="Buka Pengaturan Tampilan" aria-expanded="false"
+                    class="sm:hidden w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-center font-extrabold text-xs">
+                    Aa
+                </button>
+            </div>
+        </div>
+
+        <!-- Tablet Segmented Tab Bar (640px - 1023px) -->
+        <div class="hidden sm:block lg:hidden border-t border-slate-200/70 dark:border-slate-800/70 bg-slate-50/70 dark:bg-slate-900/70">
+            <nav aria-label="Navigasi Tablet" class="max-w-6xl mx-auto px-4 py-1.5 grid grid-cols-3 gap-1.5">
+                <button type="button" id="nav-tablet-asesmen" onclick="switchTab('asesmen')" aria-current="page"
+                    class="min-h-[40px] px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center justify-center gap-1.5 bg-white dark:bg-slate-700 text-sapphire-600 dark:text-sapphire-300 shadow-sm border border-slate-200/60 dark:border-slate-600/60">
+                    <span>📝</span><span>Isi Kuesioner</span>
+                </button>
+                <button type="button" id="nav-tablet-hasil" onclick="switchTab('hasil')"
+                    class="min-h-[40px] px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800 flex items-center justify-center gap-1.5">
+                    <span>🕸️</span><span>Hasil Saya</span>
+                    <span class="nav-hasil-dot hidden w-2 h-2 rounded-full bg-sky-500"></span>
+                </button>
+                <button type="button" id="nav-tablet-live" onclick="switchTab('live')"
+                    class="min-h-[40px] px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800 flex items-center justify-center gap-1.5">
+                    <span class="relative flex h-2 w-2" aria-hidden="true">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-sapphire-500"></span>
+                    </span>
+                    <span>Live Polling</span>
+                    <span class="nav-live-badge px-1.5 py-0.5 text-[10px] rounded-full bg-sapphire-100 dark:bg-sapphire-900/70 text-sapphire-700 dark:text-sapphire-300 font-extrabold">0</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Mobile Settings Dropdown Sheet (< 640px) -->
+        <div id="mobile-settings-sheet" class="hidden sm:hidden border-t border-slate-200/80 dark:border-slate-800/80 bg-white/95 dark:bg-slate-900/95 glass px-4 py-4 shadow-lg animate-fade-in">
+            <div class="space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pengaturan Tampilan</span>
+                    <button type="button" onclick="toggleMobileSettings(false)" class="text-xs font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 px-2 py-1">Tutup ✕</button>
+                </div>
+
+                <!-- Ukuran Teks -->
+                <div class="flex items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/80 p-3 rounded-2xl border border-slate-200/70 dark:border-slate-700/70">
+                    <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Ukuran Teks</span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="changeFontSize(-1)" class="px-3 py-1.5 min-h-[36px] rounded-xl bg-white dark:bg-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-100 border border-slate-200 dark:border-slate-600 shadow-sm">A-</button>
+                        <button type="button" onclick="resetFontSize()" class="px-3 py-1.5 min-h-[36px] rounded-xl bg-white dark:bg-slate-700 text-xs font-bold text-sapphire-600 dark:text-sapphire-300 border border-slate-200 dark:border-slate-600 shadow-sm">Normal</button>
+                        <button type="button" onclick="changeFontSize(1)" class="px-3 py-1.5 min-h-[36px] rounded-xl bg-white dark:bg-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-100 border border-slate-200 dark:border-slate-600 shadow-sm">A+</button>
+                    </div>
+                </div>
+
+                <!-- Pintasan Ekspor & Tema -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="toggleTheme(); toggleMobileSettings(false);" class="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70">
+                        🌗 Ganti Tema
+                    </button>
+                    <button type="button" onclick="switchTab('live'); toggleMobileSettings(false);" class="min-h-[44px] px-3 py-2 rounded-xl bg-sapphire-50 dark:bg-sapphire-950/60 text-xs font-extrabold text-sapphire-700 dark:text-sapphire-300 border border-sapphire-200/70 dark:border-sapphire-800/70">
+                        📊 Ekspor CSV / Excel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- MAIN CONTENT -->
+    <!-- ========================================================= -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: ISI KUESIONER -->
+        <!-- ========================================================= -->
+        <section id="tab-asesmen" class="space-y-6 animate-fade-in">
+
+            <!-- Dynamic Greeting Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sapphire-800 via-sapphire-600 to-sky-500 dark:from-sapphire-950 dark:via-sapphire-900 dark:to-blue-950 p-6 sm:p-8 text-white shadow-xl shadow-sapphire-600/20 border border-white/15">
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="max-w-2xl space-y-2.5">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 glass text-xs font-bold tracking-wide border border-white/20">
+                            <span>✨ Instrumen Pemetaan Pola Pikir • Pendidikan & PPG</span>
+                        </div>
+                        <h1 id="dynamic-greeting" class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight">
+                            Halo, Selamat Siang! 👋
+                        </h1>
+                        <p class="text-sm sm:text-base text-sapphire-50/90 leading-relaxed">
+                            Yuk kenali kecenderungan pola pikirmu lewat <strong>Mindset Assessment Profile (MAP)</strong>! Cukup isi <strong>Asal</strong> dan <strong>Kelas</strong> (tanpa nama), jawab 8 pernyataan singkat, lalu dapatkan <strong>Grafik Jaring 6 Dimensi</strong>, klasifikasi <strong>FF/FG/GF/GG</strong>, serta laporan <strong>PDF, CSV, & Excel</strong>.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2.5 shrink-0">
+                        <button type="button" onclick="scrollToIdentity()" class="px-5 py-3 rounded-2xl bg-white text-sapphire-700 font-extrabold text-sm shadow-md hover:bg-sapphire-50 hover:scale-[1.02] transition-all">
+                            Mulai Isi Sekarang ↓
+                        </button>
+                        <button type="button" onclick="switchTab('live')" class="px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm border border-white/25 transition-all">
+                            Lihat Live Polling →
+                        </button>
+                    </div>
+                </div>
+                <div class="absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-white/10 blur-2xl pointer-events-none" aria-hidden="true"></div>
+            </div>
+
+            <!-- Anonymous Identity Card (Asal & Kelas ONLY - NO Name) -->
+            <div id="identity-card" class="bg-white/90 dark:bg-slate-900/90 glass rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-10 h-10 rounded-2xl bg-sapphire-100 dark:bg-sapphire-900/60 text-sapphire-700 dark:text-sapphire-300 flex items-center justify-center font-extrabold text-base">
+                        1
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Identitas Anonim (Tanpa Nama)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Privasi 100% terjaga. Cukup pilih atau ketik <strong>Asal</strong> dan <strong>Kelas</strong>.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Input Asal -->
+                    <div>
+                        <label for="input-asal" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                            Asal (Kota / Daerah / Instansi) <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" id="input-asal" autocomplete="off"
+                            placeholder="Ketik asal atau pilih tombol cepat di bawah..."
+                            class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-sm font-medium transition-all">
+                        <div class="flex flex-wrap gap-1.5 mt-2.5">
+                            <span class="text-[11px] font-semibold text-slate-400 self-center mr-1">Pilih cepat:</span>
+                            <button type="button" onclick="quickFill('input-asal', 'Solo')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-sapphire-100 dark:hover:bg-sapphire-900/50 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors">Solo</button>
+                            <button type="button" onclick="quickFill('input-asal', 'Semarang')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-sapphire-100 dark:hover:bg-sapphire-900/50 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors">Semarang</button>
+                            <button type="button" onclick="quickFill('input-asal', 'Yogyakarta')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-sapphire-100 dark:hover:bg-sapphire-900/50 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors">Yogyakarta</button>
+                            <button type="button" onclick="quickFill('input-asal', 'Surabaya')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-sapphire-100 dark:hover:bg-sapphire-900/50 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors">Surabaya</button>
+                            <button type="button" onclick="quickFill('input-asal', 'Jakarta')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-sapphire-100 dark:hover:bg-sapphire-900/50 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors">Jakarta</button>
+                            <button type="button" onclick="quickFill('input-asal', 'Bandung')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-sapphire-100 dark:hover:bg-sapphire-900/50 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors">Bandung</button>
+                        </div>
+                    </div>
+
+                    <!-- Input Kelas -->
+                    <div>
+                        <label for="input-kelas" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                            Kelas / Rombel / Program <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" id="input-kelas" autocomplete="off"
+                            placeholder="Ketik kelas atau pilih tombol cepat di bawah..."
+                            class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-sm font-medium transition-all">
+                        <div class="flex flex-wrap gap-1.5 mt-2.5">
+                            <span class="text-[11px] font-semibold text-slate-400 self-center mr-1">Pilih cepat:</span>
+                            <button type="button" onclick="quickFill('input-kelas', 'Informatika 1')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-sky-100 dark:hover:bg-sky-900/50 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors">Informatika 1</button>
+                            <button type="button" onclick="quickFill('input-kelas', 'Informatika 2')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-sky-100 dark:hover:bg-sky-900/50 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors">Informatika 2</button>
+                            <button type="button" onclick="quickFill('input-kelas', 'PGSD')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-sky-100 dark:hover:bg-sky-900/50 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors">PGSD</button>
+                            <button type="button" onclick="quickFill('input-kelas', 'Matematika')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-sky-100 dark:hover:bg-sky-900/50 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors">Matematika</button>
+                            <button type="button" onclick="quickFill('input-kelas', 'Umum')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-sky-100 dark:hover:bg-sky-900/50 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors">Umum</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sticky Progress & Mode Toggle Bar -->
+            <div class="sticky top-[62px] sm:top-[116px] lg:top-[72px] z-30 bg-white/90 dark:bg-slate-900/90 glass rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">Progres Kuesioner</span>
+                        <span id="progress-text" class="px-2.5 py-0.5 rounded-full bg-sapphire-100 dark:bg-sapphire-900/60 text-sapphire-700 dark:text-sapphire-300 text-xs font-extrabold">0 / 8 Terjawab</span>
+                    </div>
+
+                    <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700/70" role="group" aria-label="Mode tampilan soal">
+                        <button type="button" id="mode-step-btn" onclick="setQuizMode('step')"
+                            class="px-3 py-1 rounded-lg text-xs font-bold transition-all bg-white dark:bg-slate-700 text-sapphire-600 dark:text-sapphire-300 shadow-sm">
+                            Per Soal (Step-by-Step)
+                        </button>
+                        <button type="button" id="mode-all-btn" onclick="setQuizMode('all')"
+                            class="px-3 py-1 rounded-lg text-xs font-bold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+                            Lihat Semua Soal
+                        </button>
+                    </div>
+                </div>
+                <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-sapphire-700 via-sapphire-500 to-sky-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- STEP-BY-STEP CONTAINER -->
+            <div id="step-mode-container" class="space-y-4">
+                <div id="step-card" class="bg-white/95 dark:bg-slate-900/95 glass rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200/80 dark:border-slate-800 animate-pop"></div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <button type="button" id="btn-prev-q" onclick="prevQuestion()"
+                        class="px-5 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all">
+                        ← Sebelumnya
+                    </button>
+
+                    <div id="step-dots" class="flex items-center gap-1.5" role="tablist" aria-label="Navigasi nomor soal"></div>
+
+                    <button type="button" id="btn-next-q" onclick="nextQuestion()"
+                        class="px-5 py-3 rounded-2xl bg-sapphire-600 hover:bg-sapphire-700 text-white font-bold text-sm shadow-md shadow-sapphire-600/25 transition-all">
+                        Selanjutnya →
+                    </button>
+                </div>
+
+                <p class="text-center text-xs text-slate-400 dark:text-slate-500 hidden sm:block">
+                    💡 Shortcut Keyboard: Tekan angka <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-bold">1</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-bold">6</kbd> untuk menjawab, atau panah <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-bold">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-bold">→</kbd> untuk pindah soal.
+                </p>
+            </div>
+
+            <!-- ALL-AT-ONCE CONTAINER -->
+            <div id="all-mode-container" class="hidden space-y-4"></div>
+
+            <!-- Submit Button -->
+            <div class="pt-2 pb-4 flex flex-col items-center">
+                <button type="button" id="btn-submit-quiz" onclick="submitQuiz()"
+                    class="w-full sm:w-auto min-w-[300px] px-8 py-4 rounded-2xl bg-gradient-to-r from-sapphire-800 via-sapphire-600 to-sky-500 hover:from-sapphire-900 hover:via-sapphire-700 hover:to-sky-600 text-white font-extrabold text-base shadow-lg shadow-sapphire-600/30 hover:shadow-sapphire-600/45 transform hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-2.5">
+                    <span>Analisis Hasil & Masuk Polling</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: HASIL & GRAFIK JARING -->
+        <!-- ========================================================= -->
+        <section id="tab-hasil" class="hidden space-y-6 animate-fade-in">
+
+            <!-- Empty State -->
+            <div id="hasil-empty-state" class="bg-white/90 dark:bg-slate-900/90 glass rounded-3xl p-8 sm:p-12 text-center border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-sapphire-100 dark:bg-sapphire-900/50 text-sapphire-600 dark:text-sapphire-300 flex items-center justify-center text-3xl mb-4">
+                    🧭
+                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mb-2">Belum Ada Hasil Kuesioner</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-6">
+                    Selesaikan 8 pernyataan MAP terlebih dahulu untuk melihat klasifikasi (FF, FG, GF, GG), Grafik Jaring 6 dimensi, saran personal, dan mengunduh laporan PDF.
+                </p>
+                <button type="button" onclick="switchTab('asesmen')" class="px-6 py-3 rounded-2xl bg-sapphire-600 hover:bg-sapphire-700 text-white font-bold text-sm shadow-md transition-all">
+                    Mulai Isi Kuesioner →
+                </button>
+            </div>
+
+            <!-- Result Content -->
+            <div id="hasil-content" class="hidden space-y-6">
+
+                <!-- Hero Result Card -->
+                <div id="result-hero-card" class="rounded-3xl p-6 sm:p-8 shadow-lg border transition-colors print-break-avoid">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                        <div class="space-y-3 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="result-personal-greeting" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/75 dark:bg-slate-900/75 text-xs sm:text-sm font-bold"></span>
+                                <span id="result-date-badge" class="text-xs font-semibold opacity-75"></span>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-4 pt-1">
+                                <span id="result-badge-code" class="text-4xl sm:text-5xl font-black tracking-tight px-5 py-2.5 rounded-2xl shadow-md">GG</span>
+                                <div>
+                                    <h2 id="result-category-title" class="text-2xl sm:text-3xl font-extrabold leading-tight">Growth Mindset Kuat</h2>
+                                    <p id="result-category-subtitle" class="text-xs sm:text-sm font-semibold opacity-85 mt-0.5"></p>
+                                </div>
+                            </div>
+
+                            <p id="result-description" class="text-sm sm:text-base leading-relaxed opacity-95 pt-1 max-w-2xl"></p>
+                        </div>
+
+                        <!-- Score & Growth Index -->
+                        <div class="flex sm:flex-row lg:flex-col gap-3 shrink-0">
+                            <div class="flex-1 bg-white/80 dark:bg-slate-900/80 glass rounded-2xl p-4 text-center border border-black/5 dark:border-white/10 min-w-[145px]">
+                                <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Skor Total MAP</div>
+                                <div class="text-3xl font-black text-slate-900 dark:text-white mt-0.5">
+                                    <span id="result-score-val">0</span><span class="text-base font-bold text-slate-400">/48</span>
+                                </div>
+                            </div>
+                            <div class="flex-1 bg-white/80 dark:bg-slate-900/80 glass rounded-2xl p-4 text-center border border-black/5 dark:border-white/10 min-w-[145px]">
+                                <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Growth Index</div>
+                                <div id="result-growth-pct" class="text-3xl font-black text-slate-900 dark:text-white mt-0.5">0%</div>
+                                <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mt-2">
+                                    <div id="result-growth-bar" class="h-full bg-gradient-to-r from-sapphire-700 via-sapphire-500 to-sky-400 rounded-full transition-all duration-700" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="mt-6 pt-5 border-t border-black/10 dark:border-white/10 flex flex-wrap items-center gap-3 no-print">
+                        <button type="button" id="btn-download-pdf" onclick="downloadPDF()"
+                            class="px-5 py-3 rounded-2xl bg-sapphire-600 hover:bg-sapphire-700 text-white font-extrabold text-sm shadow-lg shadow-sapphire-600/30 hover:scale-[1.02] active:scale-100 transition-all flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                            <span>Download Hasil (PDF)</span>
+                        </button>
+
+                        <button type="button" onclick="window.print()"
+                            class="px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 text-slate-800 dark:text-white font-bold text-sm shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-all flex items-center gap-2 border border-slate-200 dark:border-slate-700">
+                            🖨️ Cetak / Print
+                        </button>
+
+                        <button type="button" onclick="copyResultSummary()"
+                            class="px-4 py-3 rounded-2xl bg-white/80 dark:bg-slate-900/80 text-slate-800 dark:text-white font-bold text-sm hover:bg-white dark:hover:bg-slate-800 transition-all flex items-center gap-2 border border-slate-200/80 dark:border-slate-700">
+                            📋 Salin Ringkasan
+                        </button>
+
+                        <button type="button" onclick="resetQuiz()"
+                            class="px-4 py-3 rounded-2xl bg-slate-900/10 dark:bg-white/10 hover:bg-slate-900/20 dark:hover:bg-white/20 font-bold text-sm transition-all ml-auto">
+                            🔄 Isi Responden Baru
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bento Grid: Radar Chart + Recommendations -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Radar Chart Card -->
+                    <div class="lg:col-span-6 bg-white/95 dark:bg-slate-900/95 glass rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col print-break-avoid">
+                        <div class="mb-3">
+                            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">🕸️ Grafik Jaring 6 Dimensi Pola Pikir</h3>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Perbandingan skormu (skala 1–6) terhadap rata-rata seluruh responden.</p>
+                        </div>
+                        <div class="relative w-full max-w-[420px] aspect-square mx-auto flex items-center justify-center">
+                            <canvas id="result-radar-chart"></canvas>
+                        </div>
+                        <div id="dimension-breakdown" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800"></div>
+                    </div>
+
+                    <!-- Recommendations Card -->
+                    <div class="lg:col-span-6 bg-white/95 dark:bg-slate-900/95 glass rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between print-break-avoid">
+                        <div>
+                            <h3 id="rec-title" class="text-lg font-extrabold text-slate-900 dark:text-white mb-4">💡 Saran Pengembangan Personal</h3>
+
+                            <div class="mb-5 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60">
+                                <div class="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-1">
+                                    🎯 Fokus Utama (Dimensi Terendahmu)
+                                </div>
+                                <p id="lowest-dim-text" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium"></p>
+                            </div>
+
+                            <ul id="rec-list" class="space-y-3 text-sm text-slate-700 dark:text-slate-300"></ul>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 no-print">
+                            <span class="text-xs text-slate-500 dark:text-slate-400">Lihat rekap seluruh peserta & ekspor data:</span>
+                            <button type="button" onclick="switchTab('live')" class="text-xs sm:text-sm font-extrabold text-sapphire-600 dark:text-sapphire-400 hover:underline">
+                                Buka Live Polling & Ekspor →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: LIVE POLLING & EKSPOR -->
+        <!-- ========================================================= -->
+        <section id="tab-live" class="hidden space-y-6 animate-fade-in">
+
+            <!-- Header Banner -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/95 dark:bg-slate-900/95 glass rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                <div>
+                    <div class="inline-flex items-center gap-2 text-xs font-extrabold text-sapphire-600 dark:text-sapphire-400 uppercase tracking-wider mb-1">
+                        <span class="relative flex h-2.5 w-2.5" aria-hidden="true">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-sapphire-600"></span>
+                        </span>
+                        Live Polling Dashboard
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Sebaran Mindset, Asal & Ekspor Data</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Pantau distribusi FF, FG, GF, GG serta unduh laporan CSV/Excel profesional.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" onclick="resetDemoData()" class="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-slate-700 dark:text-slate-200 hover:text-rose-600 dark:hover:text-rose-400 font-bold text-xs sm:text-sm border border-slate-200 dark:border-slate-700 transition-colors">
+                        ↺ Reset Data Demo
+                    </button>
+                    <button type="button" onclick="switchTab('asesmen')" class="px-4 py-2.5 rounded-2xl bg-sapphire-600 hover:bg-sapphire-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-all">
+                        + Isi Kuesioner
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white/95 dark:bg-slate-900/95 glass rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Responden</div>
+                    <div id="kpi-total" class="text-3xl font-black text-sapphire-700 dark:text-sapphire-300 mt-1">0</div>
+                    <div class="text-xs text-slate-400 mt-0.5">Peserta sesuai filter</div>
+                </div>
+                <div class="bg-white/95 dark:bg-slate-900/95 glass rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Rata-rata Skor</div>
+                    <div id="kpi-avg-score" class="text-3xl font-black text-sapphire-600 dark:text-sky-400 mt-1">0</div>
+                    <div class="text-xs text-slate-400 mt-0.5">Dari maksimal 48</div>
+                </div>
+                <div class="bg-white/95 dark:bg-slate-900/95 glass rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Rata-rata Growth</div>
+                    <div id="kpi-avg-growth" class="text-3xl font-black text-sky-600 dark:text-sky-300 mt-1">0%</div>
+                    <div class="text-xs text-slate-400 mt-0.5">Indeks bertumbuh</div>
+                </div>
+                <div class="bg-white/95 dark:bg-slate-900/95 glass rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Profil Dominan</div>
+                    <div id="kpi-dominant" class="text-3xl font-black text-blue-700 dark:text-blue-300 mt-1">-</div>
+                    <div id="kpi-dominant-sub" class="text-xs text-slate-400 mt-0.5">Kategori terbanyak</div>
+                </div>
+            </div>
+
+            <!-- PROFESSIONAL DATA EXPORT PANEL -->
+            <div class="bg-gradient-to-br from-sapphire-50/90 via-white to-sky-50/90 dark:from-sapphire-950/60 dark:via-slate-900 dark:to-blue-950/40 glass rounded-3xl p-5 sm:p-6 shadow-sm border border-sapphire-200/80 dark:border-sapphire-800/60">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                    <div class="space-y-1.5">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sapphire-100 dark:bg-sapphire-900/70 text-sapphire-700 dark:text-sapphire-300 text-[11px] font-extrabold uppercase tracking-wider">
+                            📊 Panel Ekspor Data Profesional
+                        </div>
+                        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Unduh Rekapitulasi Rapi (CSV & Excel .xlsx)</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-2xl">
+                            Template CSV sudah ditata menjadi 5 bagian (Kop Laporan, Ringkasan Klasifikasi, Sebaran Asal, Data Detail 17 Kolom, & Footer Credit <strong>Shelomita Fitriyani</strong>) dengan UTF-8 BOM & RFC-4180 escaping agar rapi di Excel Indonesia maupun Google Sheets.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 shrink-0">
+                        <!-- Delimiter Selector -->
+                        <div class="flex flex-col">
+                            <label for="csv-delimiter" class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Pemisah Kolom CSV</label>
+                            <select id="csv-delimiter"
+                                class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-800 dark:text-white shadow-sm">
+                                <option value=";" selected>Excel Indonesia (;)</option>
+                                <option value=",">Standar / Google Sheets (,)</option>
+                            </select>
+                        </div>
+
+                        <!-- Preview CSV Button -->
+                        <div class="flex flex-col justify-end">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-transparent select-none mb-1 hidden sm:block">Aksi</span>
+                            <button type="button" onclick="openCsvPreview()"
+                                class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-sapphire-700 dark:text-sapphire-300 font-bold text-xs sm:text-sm border border-sapphire-200 dark:border-sapphire-700 shadow-sm transition-all flex items-center justify-center gap-1.5">
+                                👁️ Preview Template CSV
+                            </button>
+                        </div>
+
+                        <!-- Download CSV Button -->
+                        <div class="flex flex-col justify-end">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-transparent select-none mb-1 hidden sm:block">Aksi</span>
+                            <button type="button" onclick="exportCSV()"
+                                class="px-4 py-2.5 rounded-xl bg-sapphire-600 hover:bg-sapphire-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-sapphire-600/25 transition-all flex items-center justify-center gap-1.5">
+                                📄 Download CSV
+                            </button>
+                        </div>
+
+                        <!-- Download Excel (.xlsx) Button -->
+                        <div class="flex flex-col justify-end">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-transparent select-none mb-1 hidden sm:block">Aksi</span>
+                            <button type="button" onclick="exportExcel()"
+                                class="px-4 py-2.5 rounded-xl bg-sapphire-800 hover:bg-sapphire-900 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-sapphire-900/25 transition-all flex items-center justify-center gap-1.5">
+                                📗 Download Excel (.xlsx)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive "Sebaran Asal Mana Aja" Chips -->
+            <div class="bg-white/95 dark:bg-slate-900/95 glass rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">📍 Sebaran Asal Mana Aja</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Klik chip asal untuk memfilter grafik distribusi, tabel responden, dan hasil ekspor.</p>
+                    </div>
+                    <button type="button" id="btn-reset-asal-chip" onclick="selectAsalFilter('')" class="hidden px-3 py-1.5 rounded-xl bg-sapphire-100 dark:bg-sapphire-900/60 text-sapphire-700 dark:text-sapphire-300 text-xs font-bold">
+                        Tampilkan Semua Asal ✕
+                    </button>
+                </div>
+                <div id="live-asal-chips" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-white/95 dark:bg-slate-900/95 glass rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col">
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mb-1">Distribusi Profil MAP</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Proporsi FF, FG, GF, dan GG sesuai filter aktif.</p>
+                    <div class="relative flex-1 min-h-[260px] flex items-center justify-center">
+                        <canvas id="live-dist-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 bg-white/95 dark:bg-slate-900/95 glass rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col">
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mb-1">🕸️ Grafik Jaring Kolektif</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Rata-rata 6 dimensi pola pikir dari peserta yang ditampilkan.</p>
+                    <div class="relative w-full max-w-[420px] aspect-square mx-auto flex items-center justify-center">
+                        <canvas id="live-radar-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Respondents List (Cards on Mobile <640px, Table on Tablet/Desktop >=640px) -->
+            <div class="bg-white/95 dark:bg-slate-900/95 glass rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Daftar Responden Anonim</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Menampilkan Asal, Kelas, Klasifikasi, Skor, Growth Index, dan Waktu.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <input type="text" id="filter-search" oninput="renderLiveDashboard()" placeholder="Cari asal atau kelas..."
+                            class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-800 dark:text-white placeholder-slate-400 w-full sm:w-48">
+
+                        <select id="filter-category" onchange="renderLiveDashboard()" aria-label="Filter Klasifikasi"
+                            class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-800 dark:text-white font-semibold w-full sm:w-auto">
+                            <option value="ALL">Semua Profil</option>
+                            <option value="GG">GG (Growth Kuat)</option>
+                            <option value="GF">GF (Growth dgn Sisa Fixed)</option>
+                            <option value="FG">FG (Fixed condong Growth)</option>
+                            <option value="FF">FF (Fixed Kuat)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Mobile Card List (< 640px) -->
+                <div id="respondents-cards-mobile" class="sm:hidden space-y-3"></div>
+
+                <!-- Tablet/Desktop Table (>= 640px) -->
+                <div class="hidden sm:block overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 dark:border-slate-800 text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                <th class="py-3 px-3">Asal</th>
+                                <th class="py-3 px-3">Kelas</th>
+                                <th class="py-3 px-3 text-center">Profil</th>
+                                <th class="py-3 px-3 text-center">Skor</th>
+                                <th class="py-3 px-3 text-center">Growth</th>
+                                <th class="py-3 px-3 text-right">Waktu</th>
+                            </tr>
+                        </thead>
+                        <tbody id="respondents-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODAL PREVIEW TEMPLATE CSV -->
+    <!-- ========================================================= -->
+    <div id="csv-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-fade-in" role="dialog" aria-modal="true" aria-labelledby="csv-modal-title">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-5xl max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 bg-slate-50/80 dark:bg-slate-800/60">
+                <div>
+                    <h3 id="csv-modal-title" class="text-lg font-extrabold text-slate-900 dark:text-white">👁️ Preview Template CSV Profesional</h3>
+                    <p id="csv-modal-sub" class="text-xs text-slate-500 dark:text-slate-400">Tatanan 5 bagian rapi siap buka di Excel Indonesia maupun Google Sheets.</p>
+                </div>
+                <button type="button" onclick="closeCsvPreview()" aria-label="Tutup modal"
+                    class="w-9 h-9 rounded-xl bg-slate-200/80 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold flex items-center justify-center transition-colors">
+                    ✕
+                </button>
+            </div>
+
+            <div id="csv-preview-body" class="p-5 sm:p-6 overflow-y-auto space-y-6 text-xs sm:text-sm"></div>
+
+            <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50/80 dark:bg-slate-800/60">
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Credit: Shelomita Fitriyani • UTF-8 BOM + RFC-4180</span>
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="closeCsvPreview()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs sm:text-sm">
+                        Tutup
+                    </button>
+                    <button type="button" onclick="exportCSV(); closeCsvPreview();" class="px-4 py-2 rounded-xl bg-sapphire-600 hover:bg-sapphire-700 text-white font-extrabold text-xs sm:text-sm shadow-sm">
+                        📄 Download CSV Sekarang
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- PERMANENT FOOTER WITH OFFICIAL CREDIT -->
+    <!-- ========================================================= -->
+    <footer class="mt-auto border-t border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-slate-900/70 glass pb-24 sm:pb-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 text-center">
+            <p class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
+                Dibuat oleh <span class="font-extrabold text-sapphire-600 dark:text-sapphire-400">Shelomita Fitriyani</span> • Mindset Assessment Profile (MAP) Interactive Tool
+            </p>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- MOBILE BOTTOM NAVIGATION BAR (< 640px) -->
+    <!-- ========================================================= -->
+    <nav id="mobile-bottom-nav" aria-label="Navigasi Mobile"
+        class="fixed bottom-0 inset-x-0 z-50 sm:hidden bg-white/92 dark:bg-slate-900/92 glass border-t border-slate-200/90 dark:border-slate-800/90 shadow-[0_-6px_24px_rgba(15,23,42,0.08)] pb-[env(safe-area-inset-bottom)]">
+        <div class="grid grid-cols-3 h-16 px-2 gap-1">
+            <button type="button" id="nav-mobile-asesmen" onclick="switchTab('asesmen')" aria-current="page"
+                class="flex flex-col items-center justify-center gap-0.5 rounded-2xl transition-all text-sapphire-600 dark:text-sapphire-300 bg-sapphire-50/90 dark:bg-sapphire-950/70 my-1.5">
+                <span class="text-lg leading-none">📝</span>
+                <span class="text-[11px] font-extrabold leading-none">Kuesioner</span>
+            </button>
+            <button type="button" id="nav-mobile-hasil" onclick="switchTab('hasil')"
+                class="relative flex flex-col items-center justify-center gap-0.5 rounded-2xl transition-all text-slate-500 dark:text-slate-400 my-1.5">
+                <span class="text-lg leading-none">🕸️</span>
+                <span class="text-[11px] font-bold leading-none">Hasil</span>
+                <span class="nav-hasil-dot hidden absolute top-1.5 right-6 w-2 h-2 rounded-full bg-sky-500"></span>
+            </button>
+            <button type="button" id="nav-mobile-live" onclick="switchTab('live')"
+                class="relative flex flex-col items-center justify-center gap-0.5 rounded-2xl transition-all text-slate-500 dark:text-slate-400 my-1.5">
+                <span class="text-lg leading-none">📊</span>
+                <span class="text-[11px] font-bold leading-none">Live Polling</span>
+                <span class="nav-live-badge absolute top-1 right-3 px-1.5 py-0.5 text-[9px] rounded-full bg-sapphire-600 text-white font-extrabold leading-none">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT APPLICATION LOGIC -->
+    <!-- ========================================================= -->
+    <script>
+        // =========================================================================
+        // 1. KONFIGURASI PERTANYAAN MAP, DIMENSI, & KATEGORI
+        // =========================================================================
+        const CREDIT_NAME = 'Shelomita Fitriyani';
+
+        const MAP_QUESTIONS = [
+            { id: 1, type: 'F', text: 'Kecerdasan adalah sesuatu yang sangat mendasar dan tidak dapat banyak diubah.' },
+            { id: 2, type: 'G', text: 'Tidak peduli seberapa cerdas seseorang, ia selalu bisa mengembangkannya cukup banyak.' },
+            { id: 3, type: 'G', text: 'Seseorang selalu dapat secara substansial mengubah tingkat kecerdasannya.' },
+            { id: 4, type: 'F', text: 'Seseorang sudah terlahir sebagai tipe tertentu dan sulit untuk benar-benar berubah.' },
+            { id: 5, type: 'G', text: 'Setiap orang selalu dapat mengubah hal-hal mendasar tentang dirinya melalui belajar.' },
+            { id: 6, type: 'G', text: 'Bakat musik, seni, atau keterampilan teknis dapat dipelajari oleh siapa saja dengan latihan tepat.' },
+            { id: 7, type: 'F', text: 'Hanya sedikit orang yang benar-benar mahir dalam suatu bidang karena harus terlahir dengan bakat itu.' },
+            { id: 8, type: 'F', text: 'Kemampuan berhitung atau bidang sulit lainnya jauh lebih ditentukan oleh faktor bawaan daripada strategi belajar.' }
+        ];
+
+        const LIKERT_OPTIONS = [
+            { val: 1, label: 'Sangat Tidak Setuju' },
+            { val: 2, label: 'Tidak Setuju' },
+            { val: 3, label: 'Agak Tidak Setuju' },
+            { val: 4, label: 'Agak Setuju' },
+            { val: 5, label: 'Setuju' },
+            { val: 6, label: 'Sangat Setuju' }
+        ];
+
+        const RADAR_LABELS = [
+            'Keyakinan Kecerdasan',
+            'Sikap Tantangan',
+            'Usaha & Kegigihan',
+            'Respons Kegagalan',
+            'Keterbukaan Umpan Balik',
+            'Pengembangan Bakat'
+        ];
+
+        const DIMENSION_ADVICE = [
+            'Perkuat "Keyakinan Kecerdasan": Ingat konsep neuroplastisitas—otak terus membentuk koneksi baru setiap kali kamu mempelajari hal menantang.',
+            'Tingkatkan "Sikap Tantangan": Ambil satu tugas yang sedikit melampaui zona nyamanmu minggu ini dan pandang sebagai ruang bertumbuh.',
+            'Optimalkan "Usaha & Kegigihan": Fokus pada strategi belajar yang efektif dan konsisten; kerja keras terarah adalah kunci penguasaan.',
+            'Latih "Respons Kegagalan": Jadikan kesalahan sebagai data umpan balik, bukan cerminan kapasitas diri. Catat 1 pelajaran dari setiap kendala.',
+            'Buka "Keterbukaan Umpan Balik": Biasakan meminta masukan konstruktif dari dosen, guru, atau rekan agar proses belajarmu makin terarah.',
+            'Kembangkan "Pengembangan Bakat": Keterampilan teknis maupun seni dapat diasah oleh siapa saja melalui latihan terstruktur (deliberate practice).'
+        ];
+
+        const CATEGORIES = {
+            FF: {
+                code: 'FF',
+                title: 'Fixed Mindset Kuat',
+                subtitle: 'Pola Pikir Tetap Dominan (Skor 8–18)',
+                desc: 'Kamu cenderung meyakini bahwa kecerdasan dan bakat adalah sifat bawaan yang sulit diubah. Tantangan sulit atau kesalahan sering terasa mengancam karena kekhawatiran dinilai kurang mampu.',
+                shortRec: 'Latih kekuatan kata "BELUM" dan biasakan melihat kesalahan sebagai bahan belajar.',
+                heroClass: 'bg-gradient-to-br from-rose-50 to-red-100/70 dark:from-rose-950/60 dark:to-slate-900 border-rose-200 dark:border-rose-800/70 text-rose-950 dark:text-rose-100',
+                badgeClass: 'bg-rose-600 text-white',
+                pillClass: 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-400 border border-rose-200 dark:border-rose-800',
+                pdfColor: [225, 29, 72],
+                tips: [
+                    'Kenali "suara Fixed Mindset" saat menghadapi tugas sulit, lalu tantang dengan bukti bahwa keterampilan bisa dilatih.',
+                    'Gunakan kekuatan kata "BELUM": ubah "Saya tidak bisa" menjadi "Saya belum menguasainya, mari cari strateginya".',
+                    'Rayakan kemajuan kecil setiap hari, bukan hanya hasil akhir yang sempurna.',
+                    'Bangun lingkungan belajar yang aman untuk bertanya dan berdiskusi tanpa takut salah.'
+                ]
+            },
+            FG: {
+                code: 'FG',
+                title: 'Fixed dengan Kecenderungan Growth',
+                subtitle: 'Pola Pikir Tetap Menuju Bertumbuh (Skor 19–28)',
+                desc: 'Kamu mulai percaya bahwa belajar dapat meningkatkan kemampuan, namun pada situasi berisiko salah atau tugas berat, dorongan untuk kembali ke zona aman masih cukup kuat.',
+                shortRec: 'Identifikasi pemicu rasa ragu, lalu biasakan mencari strategi alternatif saat menemui kesulitan.',
+                heroClass: 'bg-gradient-to-br from-amber-50 to-orange-100/70 dark:from-amber-950/60 dark:to-slate-900 border-amber-200 dark:border-amber-800/70 text-amber-950 dark:text-amber-100',
+                badgeClass: 'bg-amber-500 text-white',
+                pillClass: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400 border border-amber-200 dark:border-amber-800',
+                pdfColor: [217, 119, 6],
+                tips: [
+                    'Identifikasi situasi pemicu kapan kamu mulai menghindari tantangan (misal saat dinilai orang lain).',
+                    'Catat 2 pelajaran konkret setiap kali membuat kesalahan agar otak terbiasa melihat salah sebagai bahan bakar tumbuh.',
+                    'Coba minimal satu strategi belajar baru ketika cara lama terasa buntu.',
+                    'Minta umpan balik spesifik dari pembimbing atau rekan tentang langkah perbaikan berikutnya.'
+                ]
+            },
+            GF: {
+                code: 'GF',
+                title: 'Growth dengan Sisa Fixed',
+                subtitle: 'Pola Pikir Bertumbuh dengan Sisi Tetap (Skor 29–38)',
+                desc: 'Bagus! Secara umum kamu sudah memiliki pola pikir bertumbuh dan terbuka pada pembelajaran baru. Namun, sesekali perfeksionisme atau keraguan saat menghadapi kegagalan besar masih bisa muncul.',
+                shortRec: 'Kurangi perfeksionisme berlebih dan ambil tantangan proyek yang sedikit lebih kompleks.',
+                heroClass: 'bg-gradient-to-br from-cyan-50 to-teal-100/70 dark:from-cyan-950/60 dark:to-slate-900 border-cyan-200 dark:border-cyan-800/70 text-cyan-950 dark:text-cyan-100',
+                badgeClass: 'bg-cyan-600 text-white',
+                pillClass: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-950 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-800',
+                pdfColor: [8, 145, 178],
+                tips: [
+                    'Pertahankan semangat belajarmu dan mulai ambil proyek atau tantangan yang lebih kompleks.',
+                    'Kurangi perfeksionisme berlebih: "selesai lalu diperbaiki" lebih berdampak daripada "menunggu sempurna".',
+                    'Lakukan refleksi mingguan: tantangan apa yang paling memperluas kapasitas belajarmu minggu ini?',
+                    'Bagikan proses belajarmu di kelas agar menumbuhkan budaya kolaboratif.'
+                ]
+            },
+            GG: {
+                code: 'GG',
+                title: 'Growth Mindset Kuat',
+                subtitle: 'Pola Pikir Bertumbuh Dominan (Skor 39–48)',
+                desc: 'Luar biasa! Kamu memiliki keyakinan kuat bahwa kecerdasan, bakat, dan keterampilan terus berkembang melalui usaha terarah, strategi tepat, dan keberanian belajar dari kesalahan.',
+                shortRec: 'Jadilah teladan Growth Mindset di kelas dan terapkan deliberate practice secara konsisten.',
+                heroClass: 'bg-gradient-to-br from-emerald-50 to-teal-100/70 dark:from-emerald-950/60 dark:to-slate-900 border-emerald-200 dark:border-emerald-800/70 text-emerald-950 dark:text-emerald-100',
+                badgeClass: 'bg-emerald-600 text-white',
+                pillClass: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800',
+                pdfColor: [5, 150, 105],
+                tips: [
+                    'Jadilah mentor atau teladan di kelas untuk menularkan budaya pola pikir bertumbuh.',
+                    'Terapkan "Deliberate Practice": fokuskan kerja keras pada strategi yang paling efektif.',
+                    'Tetap rendah hati dan terbuka terhadap umpan balik baru agar pertumbuhan terus berlanjut.',
+                    'Dukung rekan belajar dengan memuji usaha, ketekunan, dan strategi mereka.'
+                ]
+            }
+        };
+
+        // 10 Pre-populated Realistic Anonymous Demo Responses
+        const SEED_RESPONSES = [
+            { asal: 'Solo', kelas: 'Informatika 1', totalScore: 43, category: 'GG', dimensions: [5.5, 5.5, 5.5, 5.0, 5.5, 5.5], timestamp: Date.now() - 1000 * 60 * 10 },
+            { asal: 'Semarang', kelas: 'PGSD', totalScore: 36, category: 'GF', dimensions: [4.5, 4.5, 4.5, 4.0, 4.5, 5.0], timestamp: Date.now() - 1000 * 60 * 28 },
+            { asal: 'Yogyakarta', kelas: 'Matematika', totalScore: 41, category: 'GG', dimensions: [5.0, 5.5, 5.0, 5.0, 5.0, 5.5], timestamp: Date.now() - 1000 * 60 * 52 },
+            { asal: 'Solo', kelas: 'Informatika 2', totalScore: 32, category: 'GF', dimensions: [4.0, 4.0, 4.5, 3.5, 4.0, 4.0], timestamp: Date.now() - 1000 * 60 * 85 },
+            { asal: 'Surabaya', kelas: 'Umum', totalScore: 25, category: 'FG', dimensions: [3.0, 3.5, 3.0, 3.0, 3.5, 3.0], timestamp: Date.now() - 1000 * 60 * 120 },
+            { asal: 'Jakarta', kelas: 'Informatika 1', totalScore: 45, category: 'GG', dimensions: [6.0, 5.5, 5.5, 5.5, 5.5, 6.0], timestamp: Date.now() - 1000 * 60 * 165 },
+            { asal: 'Bandung', kelas: 'PGSD', totalScore: 16, category: 'FF', dimensions: [2.0, 2.0, 2.0, 2.0, 2.0, 2.0], timestamp: Date.now() - 1000 * 60 * 210 },
+            { asal: 'Semarang', kelas: 'Matematika', totalScore: 39, category: 'GG', dimensions: [5.0, 4.5, 5.0, 4.5, 5.0, 5.0], timestamp: Date.now() - 1000 * 60 * 260 },
+            { asal: 'Yogyakarta', kelas: 'Informatika 2', totalScore: 27, category: 'FG', dimensions: [3.5, 3.5, 3.5, 3.0, 3.5, 3.5], timestamp: Date.now() - 1000 * 60 * 320 },
+            { asal: 'Solo', kelas: 'PGSD', totalScore: 34, category: 'GF', dimensions: [4.5, 4.0, 4.5, 4.0, 4.5, 4.0], timestamp: Date.now() - 1000 * 60 * 410 }
+        ];
+
+        // =========================================================================
+        // 2. STATE APLIKASI
+        // =========================================================================
+        const STORAGE_KEY = 'map_polling_responses_v3';
+        let allResponses = [];
+        let answers = {};
+        let currentStepIdx = 0;
+        let quizMode = 'step';
+        let lastResult = null;
+        let selectedAsalChip = '';
+        let fontScaleLevel = 100;
+
+        let resultRadarChart = null;
+        let liveDistChart = null;
+        let liveRadarChart = null;
+
+        // =========================================================================
+        // 3. PREFERENSI TEMA, UKURAN TEKS, & SAPAAN DINAMIS
+        // =========================================================================
+        function initPreferences() {
+            const savedTheme = localStorage.getItem('map_theme');
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+            const savedFont = parseInt(localStorage.getItem('map_font_scale'), 10);
+            if ([90, 100, 110, 120].includes(savedFont)) {
+                fontScaleLevel = savedFont;
+                document.documentElement.style.fontSize = `${(fontScaleLevel / 100) * 16}px`;
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('map_theme', isDark ? 'dark' : 'light');
+            updateAllChartsTheme();
+        }
+
+        function changeFontSize(delta) {
+            const levels = [90, 100, 110, 120];
+            const idx = levels.indexOf(fontScaleLevel);
+            const nextIdx = Math.min(levels.length - 1, Math.max(0, idx + delta));
+            fontScaleLevel = levels[nextIdx];
+            document.documentElement.style.fontSize = `${(fontScaleLevel / 100) * 16}px`;
+            localStorage.setItem('map_font_scale', String(fontScaleLevel));
+            showToast(`Ukuran teks diatur ke ${fontScaleLevel}%`, 'info');
+        }
+
+        function resetFontSize() {
+            fontScaleLevel = 100;
+            document.documentElement.style.fontSize = '16px';
+            localStorage.setItem('map_font_scale', '100');
+            showToast('Ukuran teks dikembalikan ke Normal (100%)', 'info');
+        }
+
+        function toggleMobileSettings(forceState) {
+            const sheet = document.getElementById('mobile-settings-sheet');
+            const btn = document.getElementById('mobile-settings-btn');
+            const willOpen = typeof forceState === 'boolean' ? forceState : sheet.classList.contains('hidden');
+            sheet.classList.toggle('hidden', !willOpen);
+            btn.setAttribute('aria-expanded', String(willOpen));
+        }
+
+        function isDarkMode() {
+            return document.documentElement.classList.contains('dark');
+        }
+
+        function setDynamicGreeting() {
+            const hour = new Date().getHours();
+            let period = 'Malam';
+            if (hour >= 4 && hour < 11) period = 'Pagi';
+            else if (hour >= 11 && hour < 15) period = 'Siang';
+            else if (hour >= 15 && hour < 18) period = 'Sore';
+            document.getElementById('dynamic-greeting').textContent = `Halo, Selamat ${period}! 👋`;
+        }
+
+        function loadResponses() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        allResponses = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('Gagal membaca localStorage:', e);
+            }
+            allResponses = SEED_RESPONSES.map(item => ({ ...item, dimensions: [...item.dimensions] }));
+            saveResponses();
+        }
+
+        function saveResponses() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(allResponses));
+            } catch (e) {
+                console.warn('Gagal menyimpan localStorage:', e);
+            }
+        }
+
+        function resetDemoData() {
+            allResponses = SEED_RESPONSES.map(item => ({ ...item, dimensions: [...item.dimensions] }));
+            selectedAsalChip = '';
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-category').value = 'ALL';
+            document.getElementById('btn-reset-asal-chip').classList.add('hidden');
+            saveResponses();
+            renderLiveDashboard();
+            showToast('Data demo awal (10 responden) berhasil dipulihkan.', 'info');
+        }
+
+        // =========================================================================
+        // 4. INTERAKSI KUESIONER
+        // =========================================================================
+        function quickFill(inputId, value) {
+            const el = document.getElementById(inputId);
+            el.value = value;
+            el.focus();
+        }
+
+        function scrollToIdentity() {
+            document.getElementById('identity-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(() => document.getElementById('input-asal').focus(), 400);
+        }
+
+        function setQuizMode(mode) {
+            quizMode = mode;
+            const stepBtn = document.getElementById('mode-step-btn');
+            const allBtn = document.getElementById('mode-all-btn');
+            const activeCls = 'bg-white dark:bg-slate-700 text-sapphire-600 dark:text-sapphire-300 shadow-sm';
+            const inactiveCls = 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+
+            if (mode === 'step') {
+                stepBtn.className = `px-3 py-1 rounded-lg text-xs font-bold transition-all ${activeCls}`;
+                allBtn.className = `px-3 py-1 rounded-lg text-xs font-bold transition-all ${inactiveCls}`;
+                document.getElementById('step-mode-container').classList.remove('hidden');
+                document.getElementById('all-mode-container').classList.add('hidden');
+                renderStepQuestion();
+            } else {
+                allBtn.className = `px-3 py-1 rounded-lg text-xs font-bold transition-all ${activeCls}`;
+                stepBtn.className = `px-3 py-1 rounded-lg text-xs font-bold transition-all ${inactiveCls}`;
+                document.getElementById('step-mode-container').classList.add('hidden');
+                document.getElementById('all-mode-container').classList.remove('hidden');
+                renderAllQuestions();
+            }
+        }
+
+        function buildLikertButtons(qId) {
+            return LIKERT_OPTIONS.map(opt => {
+                const isSelected = answers[qId] === opt.val;
+                const activeCls = isSelected
+                    ? 'bg-sapphire-600 text-white border-sapphire-600 shadow-md shadow-sapphire-600/30 ring-2 ring-sapphire-500/30 scale-[1.02]'
+                    : 'bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-sapphire-400 dark:hover:border-sapphire-500 hover:bg-sapphire-50/70 dark:hover:bg-sapphire-950/50';
+
+                return `
+                    <button type="button" onclick="selectAnswer(${qId}, ${opt.val})" aria-pressed="${isSelected}"
+                        class="flex flex-col items-center justify-center p-3 sm:p-3.5 rounded-2xl border transition-all duration-150 cursor-pointer min-h-[76px] ${activeCls}">
+                        <span class="text-lg sm:text-xl font-black leading-none">${opt.val}</span>
+                        <span class="text-[11px] font-semibold mt-1.5 text-center leading-tight opacity-90">${opt.label}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderStepQuestion() {
+            const q = MAP_QUESTIONS[currentStepIdx];
+            const card = document.getElementById('step-card');
+            card.classList.remove('animate-pop');
+            void card.offsetWidth;
+            card.classList.add('animate-pop');
+
+            card.innerHTML = `
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sapphire-100 dark:bg-sapphire-900/60 text-sapphire-700 dark:text-sapphire-300 text-xs font-extrabold">
+                        Pernyataan ${currentStepIdx + 1} dari ${MAP_QUESTIONS.length}
+                    </span>
+                    <span class="text-xs font-semibold text-slate-400">Skala Likert 1–6</span>
+                </div>
+                <p class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-relaxed mb-6">
+                    "${q.text}"
+                </p>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+                    ${buildLikertButtons(q.id)}
+                </div>
+            `;
+
+            document.getElementById('step-dots').innerHTML = MAP_QUESTIONS.map((item, idx) => {
+                const answered = !!answers[item.id];
+                const isCurr = idx === currentStepIdx;
+                let cls = 'w-2.5 h-2.5 rounded-full transition-all ';
+                if (isCurr) cls += 'w-7 bg-sapphire-600 dark:bg-sapphire-400';
+                else if (answered) cls += 'bg-sky-500 hover:bg-sky-600';
+                else cls += 'bg-slate-300 dark:bg-slate-700 hover:bg-slate-400';
+                return `<button type="button" onclick="goToQuestion(${idx})" aria-label="Ke soal ${idx + 1}" class="${cls}"></button>`;
+            }).join('');
+
+            document.getElementById('btn-prev-q').disabled = currentStepIdx === 0;
+            const nextBtn = document.getElementById('btn-next-q');
+            if (currentStepIdx === MAP_QUESTIONS.length - 1) {
+                nextBtn.textContent = 'Selesai & Analisis ✓';
+                nextBtn.onclick = submitQuiz;
+            } else {
+                nextBtn.textContent = 'Selanjutnya →';
+                nextBtn.onclick = nextQuestion;
+            }
+        }
+
+        function renderAllQuestions() {
+            const container = document.getElementById('all-mode-container');
+            container.innerHTML = MAP_QUESTIONS.map((q, idx) => `
+                <div id="q-card-${q.id}" class="bg-white/95 dark:bg-slate-900/95 glass rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                    <div class="flex items-start gap-3.5 mb-4">
+                        <span class="shrink-0 w-8 h-8 rounded-xl bg-sapphire-100 dark:bg-sapphire-900/60 text-sapphire-700 dark:text-sapphire-300 font-extrabold text-sm flex items-center justify-center">
+                            ${idx + 1}
+                        </span>
+                        <p class="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 leading-relaxed pt-0.5">
+                            "${q.text}"
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5">
+                        ${buildLikertButtons(q.id)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectAnswer(qId, val) {
+            answers[qId] = val;
+            updateProgress();
+            if (quizMode === 'step') {
+                renderStepQuestion();
+                if (currentStepIdx < MAP_QUESTIONS.length - 1) {
+                    setTimeout(() => {
+                        currentStepIdx++;
+                        renderStepQuestion();
+                    }, 220);
+                }
+            } else {
+                renderAllQuestions();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentStepIdx > 0) {
+                currentStepIdx--;
+                renderStepQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentStepIdx < MAP_QUESTIONS.length - 1) {
+                currentStepIdx++;
+                renderStepQuestion();
+            }
+        }
+
+        function goToQuestion(idx) {
+            currentStepIdx = idx;
+            renderStepQuestion();
+        }
+
+        function updateProgress() {
+            const count = Object.keys(answers).length;
+            const pct = Math.round((count / MAP_QUESTIONS.length) * 100);
+            document.getElementById('progress-text').textContent = `${count} / ${MAP_QUESTIONS.length} Terjawab`;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+        }
+
+        // Keyboard shortcuts (1-6, ArrowLeft, ArrowRight)
+        document.addEventListener('keydown', (e) => {
+            const tag = (e.target.tagName || '').toLowerCase();
+            if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+            if (!document.getElementById('csv-preview-modal').classList.contains('hidden')) {
+                if (e.key === 'Escape') closeCsvPreview();
+                return;
+            }
+            if (document.getElementById('tab-asesmen').classList.contains('hidden')) return;
+            if (quizMode !== 'step') return;
+
+            if (e.key >= '1' && e.key <= '6') {
+                selectAnswer(MAP_QUESTIONS[currentStepIdx].id, Number(e.key));
+            } else if (e.key === 'ArrowRight') {
+                nextQuestion();
+            } else if (e.key === 'ArrowLeft') {
+                prevQuestion();
+            }
+        });
+
+        // =========================================================================
+        // 5. PERHITUNGAN SKOR MAP & KLASIFIKASI (FF: 8-18, FG: 19-28, GF: 29-38, GG: 39-48)
+        // =========================================================================
+        function classifyScore(score) {
+            if (score <= 18) return 'FF';
+            if (score <= 28) return 'FG';
+            if (score <= 38) return 'GF';
+            return 'GG';
+        }
+
+        function calcGrowthIndex(score) {
+            return Math.round(((score - 8) / 40) * 100);
+        }
+
+        function computeMAP(ansObj) {
+            const p = {};
+            MAP_QUESTIONS.forEach(q => {
+                const raw = ansObj[q.id];
+                p[q.id] = q.type === 'G' ? raw : (7 - raw);
+            });
+
+            const totalScore = Object.values(p).reduce((a, b) => a + b, 0);
+            const category = classifyScore(totalScore);
+
+            // 6 Dimensi Pola Pikir (skala 1-6)
+            const dimensions = [
+                Number(((p[1] + p[2] + p[3]) / 3).toFixed(2)), // 1. Keyakinan Kecerdasan
+                Number(((p[3] + p[8]) / 2).toFixed(2)),        // 2. Sikap Tantangan
+                Number(((p[5] + p[8]) / 2).toFixed(2)),        // 3. Usaha & Kegigihan
+                Number(((p[4] + p[5]) / 2).toFixed(2)),        // 4. Respons Kegagalan
+                Number(((p[2] + p[4]) / 2).toFixed(2)),        // 5. Keterbukaan Umpan Balik
+                Number(((p[6] + p[7]) / 2).toFixed(2))         // 6. Pengembangan Bakat
+            ];
+
+            return { totalScore, category, dimensions };
+        }
+
+        function getDimExtremes(dims) {
+            let maxIdx = 0;
+            let minIdx = 0;
+            dims.forEach((v, i) => {
+                if (v > dims[maxIdx]) maxIdx = i;
+                if (v < dims[minIdx]) minIdx = i;
+            });
+            return { maxIdx, minIdx, strongest: RADAR_LABELS[maxIdx], weakest: RADAR_LABELS[minIdx] };
+        }
+
+        function submitQuiz() {
+            const asal = document.getElementById('input-asal').value.trim();
+            const kelas = document.getElementById('input-kelas').value.trim();
+
+            if (!asal) {
+                showToast('Mohon isi kolom Asal terlebih dahulu ya!', 'error');
+                scrollToIdentity();
+                return;
+            }
+            if (!kelas) {
+                showToast('Mohon isi kolom Kelas terlebih dahulu ya!', 'error');
+                document.getElementById('input-kelas').focus();
+                return;
+            }
+            if (Object.keys(answers).length < MAP_QUESTIONS.length) {
+                const missingIdx = MAP_QUESTIONS.findIndex(q => !answers[q.id]);
+                showToast(`Pernyataan No. ${missingIdx + 1} belum dijawab.`, 'error');
+                if (quizMode === 'step') {
+                    currentStepIdx = missingIdx;
+                    renderStepQuestion();
+                } else {
+                    const el = document.getElementById(`q-card-${MAP_QUESTIONS[missingIdx].id}`);
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return;
+            }
+
+            const computed = computeMAP(answers);
+            const payload = {
+                asal,
+                kelas,
+                totalScore: computed.totalScore,
+                category: computed.category,
+                dimensions: computed.dimensions,
+                timestamp: Date.now()
+            };
+
+            lastResult = payload;
+            allResponses.unshift(payload);
+            saveResponses();
+
+            document.querySelectorAll('.nav-hasil-dot').forEach(el => el.classList.remove('hidden'));
+            renderResultView(payload);
+            renderLiveDashboard();
+            switchTab('hasil');
+            triggerCelebration();
+            showToast('Analisis selesai! Hasilmu sudah masuk ke Live Polling 🎉', 'success');
+        }
+
+        function renderResultView(res) {
+            document.getElementById('hasil-empty-state').classList.add('hidden');
+            document.getElementById('hasil-content').classList.remove('hidden');
+
+            const cat = CATEGORIES[res.category];
+            const heroCard = document.getElementById('result-hero-card');
+            heroCard.className = `rounded-3xl p-6 sm:p-8 shadow-lg border transition-colors print-break-avoid ${cat.heroClass}`;
+
+            document.getElementById('result-personal-greeting').textContent = `📍 ${res.asal} • 🏫 ${res.kelas}`;
+            document.getElementById('result-date-badge').textContent = formatDateID(res.timestamp);
+
+            const badge = document.getElementById('result-badge-code');
+            badge.textContent = cat.code;
+            badge.className = `text-4xl sm:text-5xl font-black tracking-tight px-5 py-2.5 rounded-2xl shadow-md ${cat.badgeClass}`;
+
+            document.getElementById('result-category-title').textContent = cat.title;
+            document.getElementById('result-category-subtitle').textContent = cat.subtitle;
+            document.getElementById('result-description').textContent = cat.desc;
+
+            const growthPct = calcGrowthIndex(res.totalScore);
+            document.getElementById('result-score-val').textContent = res.totalScore;
+            document.getElementById('result-growth-pct').textContent = `${growthPct}%`;
+            setTimeout(() => {
+                document.getElementById('result-growth-bar').style.width = `${growthPct}%`;
+            }, 80);
+
+            document.getElementById('rec-title').textContent = `💡 Saran Pengembangan Khusus (${cat.code})`;
+            document.getElementById('rec-list').innerHTML = cat.tips.map(tip => `
+                <li class="flex items-start gap-2.5">
+                    <span class="shrink-0 w-5 h-5 rounded-full bg-sapphire-100 dark:bg-sapphire-900/60 text-sapphire-700 dark:text-sapphire-300 flex items-center justify-center text-xs font-extrabold mt-0.5">✓</span>
+                    <span class="leading-relaxed">${tip}</span>
+                </li>
+            `).join('');
+
+            const { minIdx } = getDimExtremes(res.dimensions);
+            document.getElementById('lowest-dim-text').textContent = DIMENSION_ADVICE[minIdx];
+
+            document.getElementById('dimension-breakdown').innerHTML = RADAR_LABELS.map((lbl, i) => `
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70">
+                    <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate" title="${lbl}">${lbl}</div>
+                    <div class="text-sm font-black text-sapphire-600 dark:text-sapphire-400 mt-0.5">${res.dimensions[i].toFixed(1)} <span class="text-[10px] font-semibold text-slate-400">/6</span></div>
+                </div>
+            `).join('');
+
+            renderResultRadarChart(res.dimensions);
+        }
+
+        function resetQuiz() {
+            answers = {};
+            currentStepIdx = 0;
+            document.getElementById('input-asal').value = '';
+            document.getElementById('input-kelas').value = '';
+            updateProgress();
+            if (quizMode === 'step') renderStepQuestion();
+            else renderAllQuestions();
+            switchTab('asesmen');
+            showToast('Siap untuk pengisian responden baru!', 'info');
+        }
+
+        function copyResultSummary() {
+            if (!lastResult) return;
+            const cat = CATEGORIES[lastResult.category];
+            const growthPct = calcGrowthIndex(lastResult.totalScore);
+            const text = `📊 Hasil Mindset Assessment Profile (MAP)\n` +
+                `📍 Asal: ${lastResult.asal}\n` +
+                `🏫 Kelas: ${lastResult.kelas}\n` +
+                `🏷️ Klasifikasi: ${cat.code} (${cat.title})\n` +
+                `⭐ Skor Total: ${lastResult.totalScore}/48 (Growth Index: ${growthPct}%)\n` +
+                `Credit: ${CREDIT_NAME}`;
+
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Ringkasan hasil berhasil disalin!', 'success');
+            } catch (e) {
+                showToast('Gagal menyalin ringkasan.', 'error');
+            }
+            document.body.removeChild(ta);
+        }
+
+        // =========================================================================
+        // 6. DOWNLOAD HASIL PDF (jsPDF + WHITE-BG RADAR CHART + CREDIT)
+        // =========================================================================
+        async function downloadPDF() {
+            if (!lastResult) {
+                showToast('Belum ada hasil untuk diunduh.', 'error');
+                return;
+            }
+            if (!window.jspdf || !window.jspdf.jsPDF) {
+                showToast('Library PDF belum siap, coba sesaat lagi.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btn-download-pdf');
+            btn.disabled = true;
+            showToast('Menyusun laporan PDF...', 'info');
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                const pageW = doc.internal.pageSize.getWidth();
+                const cat = CATEGORIES[lastResult.category];
+                const growthPct = calcGrowthIndex(lastResult.totalScore);
+                const avgDims = getAverageDimensions(allResponses);
+
+                // Header Banner (Sapphire Blue)
+                doc.setFillColor(15, 82, 186);
+                doc.rect(0, 0, pageW, 32, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(17);
+                doc.text('Laporan Mindset Assessment Profile (MAP)', 15, 15);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9.5);
+                doc.text(`Pemetaan Pola Pikir Bertumbuh (Anonim)  •  ${formatDateTimeID(lastResult.timestamp)}`, 15, 23);
+
+                // Respondent Info & Score Box
+                doc.setFillColor(248, 250, 252);
+                doc.setDrawColor(226, 232, 240);
+                doc.roundedRect(15, 38, pageW - 30, 30, 3, 3, 'FD');
+
+                doc.setFillColor(...cat.pdfColor);
+                doc.roundedRect(20, 43, 24, 20, 3, 3, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(18);
+                doc.text(cat.code, 32, 56, { align: 'center' });
+
+                doc.setTextColor(15, 23, 42);
+                doc.setFontSize(13);
+                doc.text(cat.title, 49, 49);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9.5);
+                doc.setTextColor(71, 85, 105);
+                doc.text(`Asal: ${lastResult.asal}   |   Kelas: ${lastResult.kelas}`, 49, 56);
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(15, 23, 42);
+                doc.text(`Skor Total: ${lastResult.totalScore}/48   |   Growth Index: ${growthPct}%`, 49, 63);
+
+                // High-res White-BG Radar Chart
+                const chartImgData = await generateWhiteBgRadarImage(lastResult.dimensions, avgDims);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11);
+                doc.setTextColor(15, 23, 42);
+                doc.text('Grafik Jaring 6 Dimensi Pola Pikir', 15, 77);
+                doc.addImage(chartImgData, 'PNG', 15, 80, 96, 68);
+
+                // 6-Dimension Table
+                doc.setFontSize(10.5);
+                doc.text('Rincian Skor Dimensi', 116, 77);
+                let ty = 84;
+                doc.setFillColor(241, 245, 249);
+                doc.rect(116, ty - 4.5, 79, 7, 'F');
+                doc.setFontSize(8);
+                doc.setTextColor(51, 65, 85);
+                doc.text('Dimensi', 118, ty);
+                doc.text('Anda', 173, ty, { align: 'right' });
+                doc.text('Rata2', 192, ty, { align: 'right' });
+
+                ty += 7.5;
+                doc.setFont('helvetica', 'normal');
+                RADAR_LABELS.forEach((lbl, idx) => {
+                    doc.setTextColor(30, 41, 59);
+                    doc.text(lbl, 118, ty);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setTextColor(15, 82, 186);
+                    doc.text(lastResult.dimensions[idx].toFixed(1), 173, ty, { align: 'right' });
+                    doc.setFont('helvetica', 'normal');
+                    doc.setTextColor(100, 116, 139);
+                    doc.text(avgDims ? avgDims[idx].toFixed(1) : '-', 192, ty, { align: 'right' });
+                    doc.setDrawColor(226, 232, 240);
+                    doc.line(116, ty + 2.5, 195, ty + 2.5);
+                    ty += 9;
+                });
+
+                // Lowest Dimension Box
+                let yPos = 156;
+                const { minIdx } = getDimExtremes(lastResult.dimensions);
+                const focusLines = doc.splitTextToSize(DIMENSION_ADVICE[minIdx], pageW - 40);
+                const focusHeight = 12 + focusLines.length * 4.8;
+
+                doc.setFillColor(255, 251, 235);
+                doc.setDrawColor(253, 230, 138);
+                doc.roundedRect(15, yPos, pageW - 30, focusHeight, 2.5, 2.5, 'FD');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9.5);
+                doc.setTextColor(180, 83, 9);
+                doc.text('Fokus Utama (Dimensi Skor Terendah):', 20, yPos + 6.5);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9);
+                doc.setTextColor(51, 65, 85);
+                doc.text(focusLines, 20, yPos + 12);
+
+                yPos += focusHeight + 8;
+
+                // Recommendations
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11);
+                doc.setTextColor(15, 23, 42);
+                doc.text(`Saran Pengembangan untuk Profil ${cat.code} (${cat.title})`, 15, yPos);
+                yPos += 6;
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9.5);
+                doc.setTextColor(51, 65, 85);
+                cat.tips.forEach((tip, i) => {
+                    const lines = doc.splitTextToSize(`${i + 1}. ${tip}`, pageW - 34);
+                    doc.text(lines, 17, yPos);
+                    yPos += lines.length * 5 + 2.5;
+                });
+
+                // Official Credit Footer
+                doc.setDrawColor(226, 232, 240);
+                doc.line(15, 280, pageW - 15, 280);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8.5);
+                doc.setTextColor(100, 116, 139);
+                doc.text(`MAP Polling Interactive Tool  |  Credit: ${CREDIT_NAME}`, pageW / 2, 286, { align: 'center' });
+
+                const safeKelas = lastResult.kelas.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 24) || 'Peserta';
+                const filename = `Hasil-MAP-${cat.code}-${safeKelas}.pdf`;
+                doc.save(filename);
+                showToast(`PDF "${filename}" berhasil diunduh! 📄`, 'success');
+            } catch (err) {
+                console.error('PDF Error:', err);
+                showToast('Gagal membuat PDF. Coba gunakan tombol Cetak / Print.', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function generateWhiteBgRadarImage(userDims, avgDims) {
+            return new Promise((resolve) => {
+                const canvas = document.getElementById('pdf-radar-canvas');
+                const ctx = canvas.getContext('2d');
+
+                const whiteBgPlugin = {
+                    id: 'whiteBg',
+                    beforeDraw: (chart) => {
+                        const c = chart.ctx;
+                        c.save();
+                        c.fillStyle = '#ffffff';
+                        c.fillRect(0, 0, chart.width, chart.height);
+                        c.restore();
+                    }
+                };
+
+                const datasets = [{
+                    label: 'Profil Anda',
+                    data: userDims,
+                    backgroundColor: 'rgba(15, 82, 186, 0.24)',
+                    borderColor: 'rgb(15, 82, 186)',
+                    pointBackgroundColor: 'rgb(15, 82, 186)',
+                    borderWidth: 2.5
+                }];
+
+                if (avgDims) {
+                    datasets.push({
+                        label: 'Rata-rata Semua Responden',
+                        data: avgDims,
+                        backgroundColor: 'rgba(14, 165, 233, 0.14)',
+                        borderColor: 'rgb(14, 165, 233)',
+                        pointBackgroundColor: 'rgb(14, 165, 233)',
+                        borderDash: [5, 5],
+                        borderWidth: 2
+                    });
+                }
+
+                const tempChart = new Chart(ctx, {
+                    type: 'radar',
+                    data: { labels: RADAR_LABELS, datasets },
+                    plugins: [whiteBgPlugin],
+                    options: {
+                        responsive: false,
+                        animation: false,
+                        scales: {
+                            r: {
+                                min: 0,
+                                max: 6,
+                                ticks: { stepSize: 1, color: '#475569', backdropColor: '#ffffff', font: { size: 11 } },
+                                grid: { color: '#cbd5e1' },
+                                angleLines: { color: '#cbd5e1' },
+                                pointLabels: { color: '#0f172a', font: { size: 13, weight: 'bold' } }
+                            }
+                        },
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: '#0f172a', font: { size: 12, weight: 'bold' } } }
+                        }
+                    }
+                });
+
+                const imgData = canvas.toDataURL('image/png', 1.0);
+                tempChart.destroy();
+                resolve(imgData);
+            });
+        }
+
+        // =========================================================================
+        // 7. TEMPLATE EKSPOR CSV (5 BAGIAN + UTF-8 BOM + RFC-4180) & EXCEL (.XLSX)
+        // =========================================================================
+        function buildStructuredReportData(list) {
+            const total = list.length;
+            const avgScore = total ? Number((list.reduce((s, r) => s + r.totalScore, 0) / total).toFixed(2)) : 0;
+            const avgGrowth = total ? Math.round(list.reduce((s, r) => s + calcGrowthIndex(r.totalScore), 0) / total) : 0;
+
+            const activeFilters = [];
+            if (selectedAsalChip) activeFilters.push(`Asal: ${selectedAsalChip}`);
+            const catFilter = document.getElementById('filter-category')?.value || 'ALL';
+            if (catFilter !== 'ALL') activeFilters.push(`Profil: ${catFilter}`);
+            const search = (document.getElementById('filter-search')?.value || '').trim();
+            if (search) activeFilters.push(`Pencarian: ${search}`);
+            const filterLabel = activeFilters.length ? activeFilters.join(' | ') : 'Semua Responden (Tanpa Filter)';
+
+            // Section 1: KOP LAPORAN
+            const kopRows = [
+                ['LAPORAN REKAPITULASI MINDSET ASSESSMENT PROFILE (MAP)'],
+                ['Tanggal & Waktu Ekspor', formatDateTimeID(Date.now())],
+                ['Filter Aktif', filterLabel],
+                ['Total Responden', total],
+                ['Rata-rata Skor Total (8-48)', avgScore],
+                ['Rata-rata Growth Index (%)', `${avgGrowth}%`],
+                ['Credit / Penyusun', CREDIT_NAME]
+            ];
+
+            // Section 2: RINGKASAN KLASIFIKASI PROFIL
+            const catCounts = { GG: 0, GF: 0, FG: 0, FF: 0 };
+            list.forEach(r => { if (catCounts[r.category] !== undefined) catCounts[r.category]++; });
+            const profileHeader = ['Kode Profil', 'Kategori Pola Pikir', 'Jumlah Responden', 'Persentase'];
+            const profileRows = ['GG', 'GF', 'FG', 'FF'].map(code => {
+                const cnt = catCounts[code];
+                const pct = total ? `${((cnt / total) * 100).toFixed(1)}%` : '0.0%';
+                return [code, CATEGORIES[code].title, cnt, pct];
+            });
+
+            // Section 3: RINGKASAN SEBARAN ASAL
+            const asalGroups = {};
+            list.forEach(r => {
+                const key = r.asal.trim().toLowerCase();
+                if (!asalGroups[key]) {
+                    asalGroups[key] = { label: r.asal.trim(), count: 0, sumScore: 0, cats: { GG: 0, GF: 0, FG: 0, FF: 0 } };
+                }
+                asalGroups[key].count++;
+                asalGroups[key].sumScore += r.totalScore;
+                if (asalGroups[key].cats[r.category] !== undefined) asalGroups[key].cats[r.category]++;
+            });
+            const asalHeader = ['No', 'Asal', 'Jumlah Responden', 'Rata-rata Skor', 'Profil Dominan'];
+            const asalRows = Object.values(asalGroups)
+                .sort((a, b) => b.count - a.count)
+                .map((g, idx) => {
+                    const dom = Object.entries(g.cats).sort((a, b) => b[1] - a[1])[0][0];
+                    return [idx + 1, g.label, g.count, Number((g.sumScore / g.count).toFixed(2)), `${dom} (${CATEGORIES[dom].title})`];
+                });
+
+            // Section 4: DATA DETAIL RESPONDEN (17 Kolom)
+            const detailHeader = [
+                'No', 'Waktu Pengisian', 'Asal', 'Kelas', 'Skor Total (8-48)', 'Growth Index (%)',
+                'Kode Profil', 'Kategori Pola Pikir',
+                'Dimensi 1: Kecerdasan', 'Dimensi 2: Tantangan', 'Dimensi 3: Usaha',
+                'Dimensi 4: Kegagalan', 'Dimensi 5: Umpan Balik', 'Dimensi 6: Bakat',
+                'Dimensi Terkuat', 'Dimensi Perlu Penguatan', 'Rekomendasi Utama'
+            ];
+            const detailRows = list.map((r, idx) => {
+                const cat = CATEGORIES[r.category] || CATEGORIES.GF;
+                const { strongest, weakest } = getDimExtremes(r.dimensions);
+                return [
+                    idx + 1,
+                    formatDateTimeID(r.timestamp),
+                    r.asal,
+                    r.kelas,
+                    r.totalScore,
+                    calcGrowthIndex(r.totalScore),
+                    cat.code,
+                    cat.title,
+                    r.dimensions[0].toFixed(1),
+                    r.dimensions[1].toFixed(1),
+                    r.dimensions[2].toFixed(1),
+                    r.dimensions[3].toFixed(1),
+                    r.dimensions[4].toFixed(1),
+                    r.dimensions[5].toFixed(1),
+                    strongest,
+                    weakest,
+                    cat.shortRec
+                ];
+            });
+
+            // Section 5: FOOTER
+            const footerRow = [`Dibuat menggunakan MAP Polling Interactive Tool | Credit: ${CREDIT_NAME}`];
+
+            return { kopRows, profileHeader, profileRows, asalHeader, asalRows, detailHeader, detailRows, footerRow };
+        }
+
+        // Strict RFC-4180 CSV cell escaper (removes internal newlines so rows never break)
+        function escapeCsvCell(val, delimiter) {
+            const cleaned = String(val === null || val === undefined ? '' : val)
+                .replace(/[\r\n]+/g, ' ')
+                .trim();
+            if (cleaned.includes(delimiter) || cleaned.includes('"')) {
+                return `"${cleaned.replace(/"/g, '""')}"`;
+            }
+            return cleaned;
+        }
+
+        function exportCSV() {
+            const filtered = getFilteredResponses();
+            if (!filtered.length) {
+                showToast('Tidak ada data responden untuk diekspor.', 'error');
+                return;
+            }
+
+            const delimiter = document.getElementById('csv-delimiter').value || ';';
+            const report = buildStructuredReportData(filtered);
+            const lines = [];
+            const pushRow = (arr) => lines.push(arr.map(c => escapeCsvCell(c, delimiter)).join(delimiter));
+
+            // 1. Kop Laporan
+            report.kopRows.forEach(pushRow);
+            lines.push('');
+
+            // 2. Ringkasan Klasifikasi Profil
+            pushRow(['RINGKASAN KLASIFIKASI PROFIL']);
+            pushRow(report.profileHeader);
+            report.profileRows.forEach(pushRow);
+            lines.push('');
+
+            // 3. Ringkasan Sebaran Asal
+            pushRow(['RINGKASAN SEBARAN ASAL']);
+            pushRow(report.asalHeader);
+            report.asalRows.forEach(pushRow);
+            lines.push('');
+
+            // 4. Data Detail Responden
+            pushRow(['DATA DETAIL RESPONDEN']);
+            pushRow(report.detailHeader);
+            report.detailRows.forEach(pushRow);
+            lines.push('');
+
+            // 5. Footer
+            pushRow(report.footerRow);
+
+            // UTF-8 BOM (\uFEFF) ensures clean display in Excel Indonesia & Google Sheets
+            const csvContent = '\uFEFF' + lines.join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Laporan-MAP-Polling-${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            const labelDelim = delimiter === ';' ? 'Excel Indonesia (;)' : 'Google Sheets (,)';
+            showToast(`CSV rapi (${labelDelim}) berhasil diunduh! 📄`, 'success');
+        }
+
+        function openCsvPreview() {
+            const filtered = getFilteredResponses();
+            if (!filtered.length) {
+                showToast('Tidak ada data untuk dipratinjau.', 'error');
+                return;
+            }
+            const delimiter = document.getElementById('csv-delimiter').value || ';';
+            const report = buildStructuredReportData(filtered);
+
+            document.getElementById('csv-modal-sub').textContent =
+                `Pemisah aktif: ${delimiter === ';' ? 'Excel Indonesia (;)' : 'Standar / Google Sheets (,)'} • ${filtered.length} Responden • Credit: ${CREDIT_NAME}`;
+
+            const renderMiniTable = (headers, rows) => `
+                <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold">
+                                ${headers.map(h => `<th class="py-2 px-3 whitespace-nowrap border-b border-slate-200 dark:border-slate-700">${escapeHtml(h)}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                            ${rows.map(r => `
+                                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                                    ${r.map(c => `<td class="py-2 px-3 whitespace-nowrap text-slate-700 dark:text-slate-300">${escapeHtml(c)}</td>`).join('')}
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            document.getElementById('csv-preview-body').innerHTML = `
+                <div class="space-y-2">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-sapphire-600 dark:text-sapphire-400">1. Kop Laporan</div>
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1">
+                        <div class="font-extrabold text-sm text-slate-900 dark:text-white mb-2">${escapeHtml(report.kopRows[0][0])}</div>
+                        ${report.kopRows.slice(1).map(r => `
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-1 text-xs">
+                                <span class="font-bold text-slate-500 dark:text-slate-400">${escapeHtml(r[0])}</span>
+                                <span class="sm:col-span-2 font-semibold text-slate-800 dark:text-slate-100">${escapeHtml(r[1])}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-sapphire-600 dark:text-sapphire-400">2. Ringkasan Klasifikasi Profil</div>
+                        ${renderMiniTable(report.profileHeader, report.profileRows)}
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-sapphire-600 dark:text-sapphire-400">3. Ringkasan Sebaran Asal</div>
+                        ${renderMiniTable(report.asalHeader, report.asalRows)}
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-sapphire-600 dark:text-sapphire-400">4. Data Detail Responden (17 Kolom — geser horizontal)</div>
+                    ${renderMiniTable(report.detailHeader, report.detailRows)}
+                </div>
+
+                <div class="p-3 rounded-xl bg-sapphire-50 dark:bg-sapphire-950/60 border border-sapphire-200/70 dark:border-sapphire-800/70 text-center text-xs font-bold text-sapphire-700 dark:text-sapphire-300">
+                    5. Footer: ${escapeHtml(report.footerRow[0])}
+                </div>
+            `;
+
+            const modal = document.getElementById('csv-preview-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCsvPreview() {
+            const modal = document.getElementById('csv-preview-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function autoFitColumns(aoa) {
+            const colWidths = [];
+            aoa.forEach(row => {
+                row.forEach((cell, i) => {
+                    const len = String(cell === null || cell === undefined ? '' : cell).length;
+                    colWidths[i] = Math.max(colWidths[i] || 10, Math.min(len + 4, 48));
+                });
+            });
+            return colWidths.map(wch => ({ wch }));
+        }
+
+        function exportExcel() {
+            const filtered = getFilteredResponses();
+            if (!filtered.length) {
+                showToast('Tidak ada data responden untuk diekspor.', 'error');
+                return;
+            }
+            if (typeof XLSX === 'undefined') {
+                showToast('Library Excel (SheetJS) belum siap, coba sesaat lagi.', 'error');
+                return;
+            }
+
+            const report = buildStructuredReportData(filtered);
+            const wb = XLSX.utils.book_new();
+
+            // Sheet 1: Ringkasan & Credit
+            const sheet1Data = [
+                ...report.kopRows,
+                [],
+                ['RINGKASAN KLASIFIKASI PROFIL'],
+                report.profileHeader,
+                ...report.profileRows,
+                [],
+                report.footerRow
+            ];
+            const ws1 = XLSX.utils.aoa_to_sheet(sheet1Data);
+            ws1['!cols'] = autoFitColumns(sheet1Data);
+            XLSX.utils.book_append_sheet(wb, ws1, 'Ringkasan & Credit');
+
+            // Sheet 2: Data Responden
+            const sheet2Data = [
+                report.detailHeader,
+                ...report.detailRows,
+                [],
+                report.footerRow
+            ];
+            const ws2 = XLSX.utils.aoa_to_sheet(sheet2Data);
+            ws2['!cols'] = autoFitColumns(sheet2Data);
+            XLSX.utils.book_append_sheet(wb, ws2, 'Data Responden');
+
+            // Sheet 3: Sebaran Asal
+            const sheet3Data = [
+                ['RINGKASAN SEBARAN ASAL RESPONDEN'],
+                ['Credit / Penyusun', CREDIT_NAME],
+                [],
+                report.asalHeader,
+                ...report.asalRows
+            ];
+            const ws3 = XLSX.utils.aoa_to_sheet(sheet3Data);
+            ws3['!cols'] = autoFitColumns(sheet3Data);
+            XLSX.utils.book_append_sheet(wb, ws3, 'Sebaran Asal');
+
+            const filename = `Laporan-MAP-Polling-${new Date().toISOString().slice(0, 10)}.xlsx`;
+            XLSX.writeFile(wb, filename);
+            showToast(`Workbook Excel "${filename}" (3 sheet) berhasil diunduh! 📗`, 'success');
+        }
+
+        // =========================================================================
+        // 8. CHART.JS RENDERERS & LIVE DASHBOARD
+        // =========================================================================
+        function getChartColors() {
+            const dark = isDarkMode();
+            return {
+                text: dark ? '#cbd5e1' : '#475569',
+                grid: dark ? 'rgba(148, 163, 184, 0.18)' : 'rgba(148, 163, 184, 0.3)'
+            };
+        }
+
+        function getAverageDimensions(list) {
+            if (!list || !list.length) return null;
+            const sums = [0, 0, 0, 0, 0, 0];
+            list.forEach(r => {
+                if (Array.isArray(r.dimensions) && r.dimensions.length === 6) {
+                    for (let i = 0; i < 6; i++) sums[i] += Number(r.dimensions[i]) || 0;
+                }
+            });
+            return sums.map(s => Number((s / list.length).toFixed(2)));
+        }
+
+        function renderResultRadarChart(userDims) {
+            const ctx = document.getElementById('result-radar-chart').getContext('2d');
+            if (resultRadarChart) resultRadarChart.destroy();
+            const colors = getChartColors();
+            const avgDims = getAverageDimensions(allResponses);
+
+            const datasets = [{
+                label: 'Profil Kamu',
+                data: userDims,
+                backgroundColor: 'rgba(15, 82, 186, 0.26)',
+                borderColor: 'rgb(15, 82, 186)',
+                pointBackgroundColor: 'rgb(15, 82, 186)',
+                pointBorderColor: '#fff',
+                borderWidth: 2.5
+            }];
+
+            if (avgDims) {
+                datasets.push({
+                    label: 'Rata-rata Semua Responden',
+                    data: avgDims,
+                    backgroundColor: 'rgba(14, 165, 233, 0.16)',
+                    borderColor: 'rgb(14, 165, 233)',
+                    pointBackgroundColor: 'rgb(14, 165, 233)',
+                    pointBorderColor: '#fff',
+                    borderDash: [5, 5],
+                    borderWidth: 2
+                });
+            }
+
+            resultRadarChart = new Chart(ctx, {
+                type: 'radar',
+                data: { labels: RADAR_LABELS, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 6,
+                            ticks: { stepSize: 1, color: colors.text, backdropColor: 'transparent', font: { size: 10 } },
+                            grid: { color: colors.grid },
+                            angleLines: { color: colors.grid },
+                            pointLabels: { color: colors.text, font: { size: 11, weight: '600', family: 'Plus Jakarta Sans' } }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: colors.text, usePointStyle: true, padding: 14, font: { size: 12, weight: '600' } } }
+                    }
+                }
+            });
+        }
+
+        function getFilteredResponses() {
+            const search = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
+            const catFilter = document.getElementById('filter-category')?.value || 'ALL';
+
+            return allResponses.filter(r => {
+                const matchAsal = !selectedAsalChip || r.asal.toLowerCase() === selectedAsalChip.toLowerCase();
+                const matchCat = catFilter === 'ALL' || r.category === catFilter;
+                const matchSearch = !search ||
+                    r.asal.toLowerCase().includes(search) ||
+                    r.kelas.toLowerCase().includes(search);
+                return matchAsal && matchCat && matchSearch;
+            });
+        }
+
+        function selectAsalFilter(asalLabel) {
+            selectedAsalChip = (selectedAsalChip.toLowerCase() === asalLabel.toLowerCase()) ? '' : asalLabel;
+            document.getElementById('btn-reset-asal-chip').classList.toggle('hidden', !selectedAsalChip);
+            renderLiveDashboard();
+        }
+
+        function renderLiveDashboard() {
+            document.querySelectorAll('.nav-live-badge').forEach(el => {
+                el.textContent = allResponses.length;
+            });
+
+            // Group unique Asal
+            const asalMap = {};
+            allResponses.forEach(r => {
+                const key = r.asal.trim().toLowerCase();
+                if (!asalMap[key]) asalMap[key] = { label: r.asal.trim(), count: 0 };
+                asalMap[key].count++;
+            });
+            const groupedAsal = Object.values(asalMap).sort((a, b) => b.count - a.count);
+
+            document.getElementById('live-asal-chips').innerHTML = groupedAsal.map(item => {
+                const isActive = selectedAsalChip.toLowerCase() === item.label.toLowerCase();
+                const cls = isActive
+                    ? 'bg-sapphire-600 text-white border-sapphire-600 shadow-sm'
+                    : 'bg-slate-50 dark:bg-slate-800/90 hover:bg-sapphire-50 dark:hover:bg-sapphire-950/50 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700';
+                return `
+                    <button type="button" onclick="selectAsalFilter('${escapeJs(item.label)}')"
+                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all ${cls}">
+                        <span>${escapeHtml(item.label)}</span>
+                        <span class="px-1.5 py-0.5 rounded-md ${isActive ? 'bg-white/20 text-white' : 'bg-sapphire-100 dark:bg-sapphire-900/70 text-sapphire-700 dark:text-sapphire-300'} text-[11px] font-extrabold">${item.count}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const filtered = getFilteredResponses();
+            const counts = { FF: 0, FG: 0, GF: 0, GG: 0 };
+            let sumScore = 0;
+            let sumGrowth = 0;
+
+            // Hitung total skor, rata-rata Growth Index, dan jumlah per kategori
+            filtered.forEach(r => {
+                if (counts[r.category] !== undefined) counts[r.category]++;
+                sumScore += r.totalScore;
+                sumGrowth += calcGrowthIndex(r.totalScore);
+            });
+
+            // Perbarui 4 kartu KPI Dashboard Live Polling
+            const totalFiltered = filtered.length;
+            const avgScore = totalFiltered ? (sumScore / totalFiltered).toFixed(1) : '0';
+            const avgGrowth = totalFiltered ? Math.round(sumGrowth / totalFiltered) : 0;
+
+            document.getElementById('kpi-total').textContent = totalFiltered;
+            document.getElementById('kpi-avg-score').textContent = avgScore;
+            document.getElementById('kpi-avg-growth').textContent = `${avgGrowth}%`;
+
+            if (totalFiltered > 0) {
+                const [domCode, domCount] = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+                document.getElementById('kpi-dominant').textContent = domCode;
+                document.getElementById('kpi-dominant-sub').textContent = `${CATEGORIES[domCode].title} (${domCount})`;
+            } else {
+                document.getElementById('kpi-dominant').textContent = '-';
+                document.getElementById('kpi-dominant-sub').textContent = 'Belum ada data';
+            }
+
+            // Table (Tablet/Desktop) & Cards (Mobile)
+            const tbody = document.getElementById('respondents-tbody');
+            const mobileCards = document.getElementById('respondents-cards-mobile');
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-sm">Tidak ada responden yang sesuai filter.</td></tr>`;
+                mobileCards.innerHTML = `<div class="py-8 text-center text-slate-400 text-sm">Tidak ada responden yang sesuai filter.</div>`;
+            } else {
+                tbody.innerHTML = filtered.map(r => {
+                    const cat = CATEGORIES[r.category] || CATEGORIES.GF;
+                    return `
+                        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+                            <td class="py-3 px-3 font-bold text-slate-800 dark:text-slate-100">${escapeHtml(r.asal)}</td>
+                            <td class="py-3 px-3 text-slate-600 dark:text-slate-300 font-medium">${escapeHtml(r.kelas)}</td>
+                            <td class="py-3 px-3 text-center">
+                                <span class="inline-block px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${cat.pillClass}">${cat.code}</span>
+                            </td>
+                            <td class="py-3 px-3 text-center font-extrabold text-slate-700 dark:text-slate-200">${r.totalScore}/48</td>
+                            <td class="py-3 px-3 text-center font-bold text-sapphire-600 dark:text-sky-400">${calcGrowthIndex(r.totalScore)}%</td>
+                            <td class="py-3 px-3 text-right text-xs text-slate-500 dark:text-slate-400">${formatRelativeTime(r.timestamp)}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                mobileCards.innerHTML = filtered.map(r => {
+                    const cat = CATEGORIES[r.category] || CATEGORIES.GF;
+                    return `
+                        <div class="p-4 rounded-2xl bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="font-extrabold text-sm text-slate-900 dark:text-white truncate">📍 ${escapeHtml(r.asal)}</div>
+                                <div class="text-xs font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5">🏫 ${escapeHtml(r.kelas)} • ${formatRelativeTime(r.timestamp)}</div>
+                            </div>
+                            <div class="flex flex-col items-end gap-1 shrink-0">
+                                <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${cat.pillClass}">${cat.code}</span>
+                                <span class="text-xs font-bold text-slate-700 dark:text-slate-200">${r.totalScore}/48 <span class="text-sapphire-600 dark:text-sky-400">(${calcGrowthIndex(r.totalScore)}%)</span></span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (!document.getElementById('tab-live').classList.contains('hidden')) {
+                renderLiveCharts(filtered, counts);
+            }
+        }
+
+        function renderLiveCharts(filtered, counts) {
+            const colors = getChartColors();
+
+            const distCtx = document.getElementById('live-dist-chart').getContext('2d');
+            if (liveDistChart) liveDistChart.destroy();
+            liveDistChart = new Chart(distCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['FF (Fixed Kuat)', 'FG (Fixed→Growth)', 'GF (Growth→Fixed)', 'GG (Growth Kuat)'],
+                    datasets: [{
+                        data: [counts.FF, counts.FG, counts.GF, counts.GG],
+                        backgroundColor: ['#f43f5e', '#f59e0b', '#06b6d4', '#10b981'],
+                        borderWidth: 0,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '64%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: colors.text, usePointStyle: true, padding: 12, font: { size: 11, weight: '600' } } }
+                    }
+                }
+            });
+
+            const radarCtx = document.getElementById('live-radar-chart').getContext('2d');
+            if (liveRadarChart) liveRadarChart.destroy();
+            const avgDims = getAverageDimensions(filtered) || [0, 0, 0, 0, 0, 0];
+            liveRadarChart = new Chart(radarCtx, {
+                type: 'radar',
+                data: {
+                    labels: RADAR_LABELS,
+                    datasets: [{
+                        label: selectedAsalChip ? `Rata-rata (${selectedAsalChip})` : 'Rata-rata Kolektif (1–6)',
+                        data: avgDims,
+                        backgroundColor: 'rgba(15, 82, 186, 0.24)',
+                        borderColor: 'rgb(15, 82, 186)',
+                        pointBackgroundColor: 'rgb(15, 82, 186)',
+                        pointBorderColor: '#fff',
+                        borderWidth: 2.5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 6,
+                            ticks: { stepSize: 1, color: colors.text, backdropColor: 'transparent', font: { size: 10 } },
+                            grid: { color: colors.grid },
+                            angleLines: { color: colors.grid },
+                            pointLabels: { color: colors.text, font: { size: 11, weight: '600', family: 'Plus Jakarta Sans' } }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: colors.text, usePointStyle: true, font: { size: 12, weight: '600' } } }
+                    }
+                }
+            });
+        }
+
+        function updateAllChartsTheme() {
+            if (lastResult && !document.getElementById('tab-hasil').classList.contains('hidden')) {
+                renderResultRadarChart(lastResult.dimensions);
+            }
+            if (!document.getElementById('tab-live').classList.contains('hidden')) {
+                renderLiveDashboard();
+            }
+        }
+
+        // =========================================================================
+        // 9. NAVIGASI TAB, CELEBRATION, & UTILITIES
+        // =========================================================================
+        function switchTab(tab) {
+            const tabs = ['asesmen', 'hasil', 'live'];
+            const desktopActive = 'bg-white dark:bg-slate-700 text-sapphire-600 dark:text-sapphire-300 shadow-sm';
+            const desktopInactive = 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+            const tabletActive = 'bg-white dark:bg-slate-700 text-sapphire-600 dark:text-sapphire-300 shadow-sm border border-slate-200/60 dark:border-slate-600/60';
+            const tabletInactive = 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800';
+            const mobileActive = 'text-sapphire-600 dark:text-sapphire-300 bg-sapphire-50/90 dark:bg-sapphire-950/70';
+            const mobileInactive = 'text-slate-500 dark:text-slate-400';
+
+            tabs.forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                const dBtn = document.getElementById(`nav-desktop-${t}`);
+                const tBtn = document.getElementById(`nav-tablet-${t}`);
+                const mBtn = document.getElementById(`nav-mobile-${t}`);
+                const isActive = t === tab;
+
+                sec.classList.toggle('hidden', !isActive);
+
+                if (dBtn) {
+                    if (isActive) dBtn.setAttribute('aria-current', 'page');
+                    else dBtn.removeAttribute('aria-current');
+                    dBtn.className = `px-4 py-2 rounded-xl text-sm font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${isActive ? desktopActive : desktopInactive}`;
+                }
+                if (tBtn) {
+                    if (isActive) tBtn.setAttribute('aria-current', 'page');
+                    else tBtn.removeAttribute('aria-current');
+                    tBtn.className = `min-h-[40px] px-3 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center justify-center gap-1.5 ${isActive ? tabletActive : tabletInactive}`;
+                }
+                if (mBtn) {
+                    if (isActive) mBtn.setAttribute('aria-current', 'page');
+                    else mBtn.removeAttribute('aria-current');
+                    mBtn.className = `relative flex flex-col items-center justify-center gap-0.5 rounded-2xl transition-all my-1.5 ${isActive ? mobileActive : mobileInactive}`;
+                }
+            });
+
+            toggleMobileSettings(false);
+            if (tab === 'hasil' && lastResult) renderResultRadarChart(lastResult.dimensions);
+            if (tab === 'live') renderLiveDashboard();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function triggerCelebration() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            canvas.classList.remove('hidden');
+
+            const colors = ['#0f52ba', '#1d63d0', '#38bdf8', '#60a5fa', '#fbbf24'];
+            const particles = Array.from({ length: 65 }, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * 120,
+                r: 4 + Math.random() * 5,
+                vx: (Math.random() - 0.5) * 4,
+                vy: 3 + Math.random() * 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                rot: Math.random() * 360
+            }));
+
+            let frame = 0;
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += 4;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.4);
+                    ctx.restore();
+                });
+                frame++;
+                if (frame < 100) requestAnimationFrame(draw);
+                else canvas.classList.add('hidden');
+            }
+            draw();
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 dark:bg-slate-700 text-white'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-sm font-bold flex items-center gap-2 animate-slide-up ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function formatDateID(ts) {
+            return new Date(ts || Date.now()).toLocaleDateString('id-ID', {
+                day: 'numeric', month: 'long', year: 'numeric'
+            });
+        }
+
+        function formatDateTimeID(ts) {
+            const d = new Date(ts || Date.now());
+            return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) +
+                ' ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function formatRelativeTime(ts) {
+            if (!ts) return 'Baru saja';
+            const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+            if (diffSec < 60) return 'Baru saja';
+            const diffMin = Math.floor(diffSec / 60);
+            if (diffMin < 60) return `${diffMin} mnt lalu`;
+            const diffHr = Math.floor(diffMin / 60);
+            if (diffHr < 24) return `${diffHr} jam lalu`;
+            return `${Math.floor(diffHr / 24)} hr lalu`;
+        }
+
+        function escapeHtml(str) {
+            return String(str === null || str === undefined ? '' : str)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function escapeJs(str) {
+            return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+
+        // =========================================================================
+        // 10. BOOTSTRAP
+        // =========================================================================
+        initPreferences();
+        setDynamicGreeting();
+        loadResponses();
+        renderStepQuestion();
+        updateProgress();
+        renderLiveDashboard();
+    </script>
+</body>
+</html>
